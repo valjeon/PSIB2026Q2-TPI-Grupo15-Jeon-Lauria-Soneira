@@ -15,3 +15,4 @@ reports/*.png
 reports/figuras/
 reports/figuras_caracteristicas/
 splits_*.csv
+data/dv_raw/

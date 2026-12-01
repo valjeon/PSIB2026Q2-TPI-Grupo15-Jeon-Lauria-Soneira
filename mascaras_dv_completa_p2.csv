@@ -1,0 +1,17 @@
+imagen,clase,mascara,n_foliculos,conjunto,tam,zx,zy,zlado
+data/clean/notinfected/dv_normal_3.jpg,notinfected,mascaras_dv_completa_p2/notinfected__dv_normal_3.png,3,reporte,256,0,0,256
+data/clean/infected/dv_pco_10.jpg,infected,mascaras_dv_completa_p2/infected__dv_pco_10.png,7,ajuste,256,0,0,256
+data/clean/infected/dv_pco_5.jpg,infected,mascaras_dv_completa_p2/infected__dv_pco_5.png,11,ajuste,256,0,0,256
+data/clean/notinfected/dv_normal_17.jpg,notinfected,mascaras_dv_completa_p2/notinfected__dv_normal_17.png,2,ajuste,256,0,0,256
+data/clean/notinfected/dv_normal_9.jpg,notinfected,mascaras_dv_completa_p2/notinfected__dv_normal_9.png,7,reporte,256,0,0,256
+data/clean/notinfected/dv_normal_38.jpg,notinfected,mascaras_dv_completa_p2/notinfected__dv_normal_38.png,4,ajuste,256,0,0,256
+data/clean/infected/dv_pco_2.jpg,infected,mascaras_dv_completa_p2/infected__dv_pco_2.png,7,reporte,256,0,0,256
+data/clean/notinfected/dv_normal_14.jpg,notinfected,mascaras_dv_completa_p2/notinfected__dv_normal_14.png,4,reporte,256,0,0,256
+data/clean/notinfected/dv_normal_10.jpg,notinfected,mascaras_dv_completa_p2/notinfected__dv_normal_10.png,5,ajuste,256,0,0,256
+data/clean/infected/dv_pco_7.jpg,infected,mascaras_dv_completa_p2/infected__dv_pco_7.png,6,ajuste,256,0,0,256
+data/clean/notinfected/dv_normal_22.jpg,notinfected,mascaras_dv_completa_p2/notinfected__dv_normal_22.png,6,reporte,256,0,0,256
+data/clean/notinfected/dv_normal_32.jpg,notinfected,mascaras_dv_completa_p2/notinfected__dv_normal_32.png,6,reporte,256,0,0,256
+data/clean/notinfected/dv_normal_36.jpg,notinfected,mascaras_dv_completa_p2/notinfected__dv_normal_36.png,4,ajuste,256,0,0,256
+data/clean/notinfected/dv_normal_8.jpg,notinfected,mascaras_dv_completa_p2/notinfected__dv_normal_8.png,6,reporte,256,0,0,256
+data/clean/notinfected/dv_normal_18.jpg,notinfected,mascaras_dv_completa_p2/notinfected__dv_normal_18.png,6,ajuste,256,0,0,256
+data/clean/notinfected/dv_normal_27.jpg,notinfected,mascaras_dv_completa_p2/notinfected__dv_normal_27.png,6,ajuste,256,0,0,256
