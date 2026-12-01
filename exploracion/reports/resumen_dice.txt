@@ -1,0 +1,50 @@
+Imágenes: 10 (conjunto reporte; 0 sin folículos en la máscara manual) | métodos: multiotsu isodata kmeans voto3 voto5 | parámetros: por defecto
+
+combinación                        Dice    ±DE mediana      P      R     F1    |Δn|  sesgo n  s/img
+isodata+wiener3+ninguno           0.694  0.139   0.684  0.750  0.625  0.682    1.40    -0.80   0.03
+voto5+wiener3+ninguno             0.692  0.175   0.712  0.800  0.583  0.675    1.50    -1.30   0.04
+voto5+bilateral+ninguno           0.692  0.178   0.718  0.778  0.583  0.667    1.40    -1.20   0.04
+isodata+bilateral+ninguno         0.678  0.132   0.682  0.700  0.583  0.636    1.40    -0.80   0.02
+isodata+lee5+ninguno              0.672  0.138   0.673  0.714  0.521  0.602    1.70    -1.30   0.03
+voto5+lee5+ninguno                0.666  0.188   0.755  0.735  0.521  0.610    1.60    -1.40   0.04
+voto3+bilateral+ninguno           0.636  0.156   0.679  0.750  0.562  0.643    1.60    -1.20   0.03
+kmeans+bilateral+ninguno          0.636  0.156   0.679  0.750  0.562  0.643    1.60    -1.20   0.03
+multiotsu+bilateral+ninguno       0.635  0.156   0.678  0.750  0.562  0.643    1.60    -1.20   0.02
+voto3+wiener3+ninguno             0.622  0.163   0.640  0.730  0.562  0.635    1.70    -1.10   0.04
+kmeans+wiener3+ninguno            0.622  0.163   0.640  0.730  0.562  0.635    1.70    -1.10   0.04
+multiotsu+wiener3+ninguno         0.603  0.178   0.640  0.730  0.562  0.635    1.70    -1.10   0.04
+multiotsu+lee5+ninguno            0.564  0.259   0.670  0.844  0.562  0.675    1.80    -1.60   0.02
+kmeans+lee5+ninguno               0.559  0.240   0.644  0.839  0.542  0.658    1.90    -1.70   0.03
+voto3+lee5+ninguno                0.559  0.240   0.644  0.839  0.542  0.658    1.90    -1.70   0.03
+
+Dice: por imagen, unión de folículos vs. máscara manual. P/R/F1: por folículo, sumando
+todas las imágenes; un folículo manual está 'encontrado' si algún segmentado lo cubre con
+IoU >= 0.5 (y al revés para la precisión). |Δn|: error absoluto medio del conteo;
+sesgo n: automático - manual (+ = de más).
+
+FINALISTAS (selección automática; 5 de 15)
+  Regla 1: Dice mayor que el del predictor vacío (0.000 = 0 de 10 zonas sin folículos).
+  Regla 2: ninguna otra la supera en Dice Y en F1 por folículo, las dos por al menos 0.02.
+  isodata+wiener3+ninguno  voto5+wiener3+ninguno  voto5+bilateral+ninguno  isodata+bilateral+ninguno  multiotsu+lee5+ninguno
+  Descartadas por regla 1: 0 | por regla 2: 10
+  Para el paso siguiente: --combos isodata+wiener3+ninguno voto5+wiener3+ninguno voto5+bilateral+ninguno isodata+bilateral+ninguno multiotsu+lee5+ninguno
+
+Friedman entre las 15 combinaciones (Dice por imagen): chi2 = 9.9, p = 0.77
+Wilcoxon pareado de 'isodata+wiener3+ninguno' contra cada una (p con Bonferroni, 14 comparaciones):
+  isodata+wiener3+ninguno vs voto5+wiener3+ninguno            p = 1
+  isodata+wiener3+ninguno vs voto5+bilateral+ninguno          p = 1
+  isodata+wiener3+ninguno vs isodata+bilateral+ninguno        p = 1
+  isodata+wiener3+ninguno vs isodata+lee5+ninguno             p = 1
+  isodata+wiener3+ninguno vs voto5+lee5+ninguno               p = 1
+  isodata+wiener3+ninguno vs voto3+bilateral+ninguno          p = 1
+  isodata+wiener3+ninguno vs kmeans+bilateral+ninguno         p = 1
+  isodata+wiener3+ninguno vs multiotsu+bilateral+ninguno      p = 1
+  isodata+wiener3+ninguno vs voto3+wiener3+ninguno            p = 1
+  isodata+wiener3+ninguno vs kmeans+wiener3+ninguno           p = 1
+  isodata+wiener3+ninguno vs multiotsu+wiener3+ninguno        p = 1
+  isodata+wiener3+ninguno vs multiotsu+lee5+ninguno           p = 1
+  isodata+wiener3+ninguno vs kmeans+lee5+ninguno              p = 1
+  isodata+wiener3+ninguno vs voto3+lee5+ninguno               p = 1
+
+No elegir solo por Dice: mirar reports/seg_dice_overlays.png (verde = manual, rojo =
+automática). Con pocas imágenes las diferencias chicas entre combinaciones son ruido.

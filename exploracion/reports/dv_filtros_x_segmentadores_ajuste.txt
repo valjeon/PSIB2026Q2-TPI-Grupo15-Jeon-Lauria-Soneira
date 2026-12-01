@@ -1,0 +1,230 @@
+Imágenes: 10 (conjunto ajuste; 0 sin folículos en la máscara manual) | métodos: multiotsu otsu li isodata kmeans voto3 voto5 | parámetros: por defecto
+
+combinación                        Dice    ±DE mediana      P      R     F1    |Δn|  sesgo n  s/img
+li+mediana5+ninguno               0.661  0.249   0.733  0.833  0.732  0.779    0.90    -0.50   0.05
+voto5+mediana5+ninguno            0.661  0.249   0.733  0.833  0.732  0.779    0.90    -0.50   0.08
+isodata+lee5+ninguno              0.636  0.258   0.730  0.788  0.634  0.703    1.20    -0.80   0.06
+otsu+lee5+ninguno                 0.636  0.258   0.730  0.788  0.634  0.703    1.20    -0.80   0.05
+otsu+kuan5+ninguno                0.633  0.256   0.730  0.765  0.634  0.693    1.10    -0.70   0.06
+isodata+kuan5+ninguno             0.633  0.256   0.730  0.765  0.634  0.693    1.10    -0.70   0.06
+otsu+wiener5+ninguno              0.630  0.255   0.673  0.778  0.683  0.727    0.70    -0.50   0.06
+isodata+wiener5+ninguno           0.628  0.253   0.673  0.757  0.683  0.718    0.80    -0.40   0.07
+otsu+srad+ninguno                 0.615  0.258   0.733  0.667  0.585  0.623    0.90    -0.50   0.09
+isodata+wiener3+ninguno           0.604  0.247   0.681  0.765  0.634  0.693    0.90    -0.70   0.06
+isodata+bilateral+ninguno         0.602  0.242   0.678  0.722  0.634  0.675    0.90    -0.50   0.06
+otsu+wiener3+ninguno              0.601  0.246   0.660  0.765  0.634  0.693    0.90    -0.70   0.06
+otsu+bilateral+ninguno            0.598  0.240   0.660  0.722  0.634  0.675    0.90    -0.50   0.05
+otsu+frost7+ninguno               0.598  0.319   0.693  0.848  0.683  0.757    1.00    -0.80   0.07
+otsu+tv+ninguno                   0.598  0.319   0.698  0.824  0.683  0.747    1.10    -0.70   0.07
+otsu+gauss1.0+ninguno             0.597  0.250   0.657  0.765  0.634  0.693    1.10    -0.70   0.05
+isodata+frost7+ninguno            0.596  0.318   0.693  0.824  0.683  0.747    1.10    -0.70   0.08
+isodata+tv+ninguno                0.595  0.317   0.694  0.800  0.683  0.737    1.20    -0.60   0.07
+li+nlm+ninguno                    0.595  0.315   0.724  0.784  0.707  0.744    1.00    -0.40   0.12
+voto5+nlm+ninguno                 0.595  0.315   0.724  0.784  0.707  0.744    1.00    -0.40   0.15
+isodata+nlm+ninguno               0.594  0.315   0.709  0.778  0.683  0.727    1.10    -0.50   0.13
+otsu+nlm+ninguno                  0.593  0.314   0.709  0.778  0.683  0.727    1.10    -0.50   0.12
+li+mediana_wiener+ninguno         0.592  0.314   0.736  0.829  0.707  0.763    1.20    -0.60   0.06
+voto5+mediana_wiener+ninguno      0.592  0.314   0.736  0.829  0.707  0.763    1.20    -0.60   0.08
+li+perona+ninguno                 0.592  0.310   0.723  0.879  0.707  0.784    1.00    -0.80   0.07
+voto5+perona+ninguno              0.592  0.310   0.723  0.879  0.707  0.784    1.00    -0.80   0.09
+isodata+gauss1.0+ninguno          0.587  0.242   0.657  0.765  0.634  0.693    1.10    -0.70   0.06
+otsu+mediana_wiener+ninguno       0.587  0.312   0.693  0.771  0.659  0.711    1.00    -0.60   0.07
+isodata+mediana_wiener+ninguno    0.586  0.312   0.693  0.771  0.659  0.711    1.00    -0.60   0.06
+multiotsu+ninguno+ninguno         0.585  0.229   0.653  0.788  0.634  0.703    1.20    -0.80   0.06
+li+tv+ninguno                     0.585  0.311   0.703  0.903  0.683  0.778    1.20    -1.00   0.07
+voto5+tv+ninguno                  0.585  0.311   0.703  0.903  0.683  0.778    1.20    -1.00   0.10
+isodata+guiado+ninguno            0.584  0.308   0.694  0.844  0.659  0.740    1.10    -0.90   0.06
+isodata+perona+ninguno            0.581  0.302   0.692  0.771  0.659  0.711    1.00    -0.60   0.07
+otsu+perona+ninguno               0.580  0.302   0.692  0.771  0.659  0.711    1.00    -0.60   0.07
+kmeans+kuan5+ninguno              0.579  0.229   0.616  0.893  0.610  0.725    1.30    -1.30   0.08
+voto3+kuan5+ninguno               0.579  0.229   0.616  0.893  0.610  0.725    1.30    -1.30   0.08
+kmeans+wiener3+ninguno            0.579  0.303   0.709  0.771  0.659  0.711    1.20    -0.60   0.09
+voto3+wiener3+ninguno             0.579  0.303   0.709  0.771  0.659  0.711    1.20    -0.60   0.09
+otsu+guiado+ninguno               0.578  0.303   0.691  0.818  0.659  0.730    1.20    -0.80   0.06
+multiotsu+mediana5+ninguno        0.578  0.306   0.722  0.867  0.634  0.732    1.30    -1.10   0.06
+isodata+mediana5+ninguno          0.572  0.312   0.685  0.765  0.634  0.693    1.10    -0.70   0.06
+voto3+lee5+ninguno                0.572  0.225   0.616  0.862  0.610  0.714    1.20    -1.20   0.08
+kmeans+mediana5+ninguno           0.571  0.304   0.674  0.794  0.659  0.720    1.10    -0.70   0.08
+voto3+mediana5+ninguno            0.571  0.304   0.674  0.794  0.659  0.720    1.10    -0.70   0.08
+li+wiener5+ninguno                0.571  0.310   0.696  0.824  0.683  0.747    0.90    -0.70   0.06
+voto5+wiener5+ninguno             0.571  0.310   0.696  0.824  0.683  0.747    0.90    -0.70   0.08
+kmeans+lee5+ninguno               0.571  0.225   0.616  0.862  0.610  0.714    1.20    -1.20   0.08
+multiotsu+kuan5+ninguno           0.570  0.224   0.615  0.862  0.610  0.714    1.20    -1.20   0.06
+multiotsu+lee5+ninguno            0.570  0.224   0.615  0.862  0.610  0.714    1.20    -1.20   0.06
+multiotsu+wiener3+ninguno         0.569  0.297   0.687  0.765  0.634  0.693    1.10    -0.70   0.06
+kmeans+perona+ninguno             0.568  0.302   0.682  0.844  0.659  0.740    1.10    -0.90   0.08
+voto3+perona+ninguno              0.568  0.302   0.682  0.844  0.659  0.740    1.10    -0.90   0.09
+otsu+mediana5+ninguno             0.568  0.309   0.685  0.743  0.634  0.684    1.20    -0.60   0.06
+li+guiado+ninguno                 0.568  0.303   0.675  0.871  0.659  0.750    1.20    -1.00   0.05
+voto5+guiado+ninguno              0.568  0.303   0.675  0.871  0.659  0.750    1.20    -1.00   0.07
+kmeans+gauss1.0+ninguno           0.567  0.300   0.686  0.758  0.610  0.676    1.20    -0.80   0.08
+voto3+gauss1.0+ninguno            0.567  0.300   0.686  0.758  0.610  0.676    1.20    -0.80   0.08
+multiotsu+nlm+ninguno             0.567  0.310   0.670  0.765  0.634  0.693    1.30    -0.70   0.13
+multiotsu+gauss1.0+ninguno        0.565  0.299   0.679  0.758  0.610  0.676    1.20    -0.80   0.06
+li+frost7+ninguno                 0.564  0.299   0.682  0.871  0.659  0.750    1.20    -1.00   0.07
+voto5+frost7+ninguno              0.564  0.299   0.682  0.871  0.659  0.750    1.20    -1.00   0.10
+kmeans+nlm+ninguno                0.563  0.311   0.667  0.765  0.634  0.693    1.30    -0.70   0.15
+voto3+nlm+ninguno                 0.563  0.311   0.667  0.765  0.634  0.693    1.30    -0.70   0.15
+multiotsu+perona+ninguno          0.561  0.305   0.627  0.812  0.634  0.712    1.30    -0.90   0.06
+kmeans+bilateral+ninguno          0.560  0.292   0.682  0.743  0.634  0.684    1.00    -0.60   0.08
+voto3+bilateral+ninguno           0.560  0.292   0.682  0.743  0.634  0.684    1.00    -0.60   0.08
+li+bilateral+ninguno              0.559  0.303   0.675  0.743  0.634  0.684    1.00    -0.60   0.05
+voto5+bilateral+ninguno           0.559  0.303   0.675  0.743  0.634  0.684    1.00    -0.60   0.08
+multiotsu+bilateral+ninguno       0.559  0.292   0.680  0.743  0.634  0.684    1.00    -0.60   0.06
+multiotsu+wiener5+ninguno         0.557  0.295   0.661  0.812  0.634  0.712    1.10    -0.90   0.06
+voto3+wiener5+ninguno             0.555  0.294   0.661  0.812  0.634  0.712    1.10    -0.90   0.08
+kmeans+wiener5+ninguno            0.554  0.294   0.656  0.812  0.634  0.712    1.10    -0.90   0.08
+li+wiener3+ninguno                0.553  0.306   0.676  0.743  0.634  0.684    1.00    -0.60   0.06
+voto5+wiener3+ninguno             0.553  0.306   0.676  0.743  0.634  0.684    1.00    -0.60   0.09
+li+kuan5+ninguno                  0.551  0.307   0.627  0.893  0.610  0.725    1.30    -1.30   0.05
+voto5+kuan5+ninguno               0.551  0.307   0.627  0.893  0.610  0.725    1.30    -1.30   0.08
+li+lee5+ninguno                   0.550  0.307   0.627  0.893  0.610  0.725    1.30    -1.30   0.05
+voto5+lee5+ninguno                0.550  0.307   0.627  0.893  0.610  0.725    1.30    -1.30   0.08
+voto3+frost7+ninguno              0.549  0.289   0.668  0.806  0.610  0.694    1.20    -1.00   0.10
+li+gauss1.0+ninguno               0.548  0.302   0.670  0.812  0.634  0.712    1.30    -0.90   0.05
+voto5+gauss1.0+ninguno            0.548  0.302   0.670  0.812  0.634  0.712    1.30    -0.90   0.08
+kmeans+frost7+ninguno             0.548  0.288   0.668  0.806  0.610  0.694    1.20    -1.00   0.10
+isodata+ninguno+ninguno           0.547  0.319   0.648  0.765  0.634  0.693    1.30    -0.70   0.05
+isodata+srad+ninguno              0.545  0.314   0.680  0.657  0.561  0.605    1.00    -0.60   0.09
+multiotsu+frost7+ninguno          0.544  0.285   0.675  0.781  0.610  0.685    1.30    -0.90   0.08
+multiotsu+mediana_wiener+ninguno  0.543  0.297   0.633  0.758  0.610  0.676    1.40    -0.80   0.06
+kmeans+mediana_wiener+ninguno     0.540  0.299   0.631  0.758  0.610  0.676    1.40    -0.80   0.09
+voto3+mediana_wiener+ninguno      0.540  0.299   0.631  0.758  0.610  0.676    1.40    -0.80   0.08
+multiotsu+tv+ninguno              0.539  0.304   0.640  0.828  0.585  0.686    1.40    -1.20   0.07
+kmeans+tv+ninguno                 0.538  0.308   0.639  0.800  0.585  0.676    1.50    -1.10   0.10
+voto3+tv+ninguno                  0.538  0.303   0.639  0.800  0.585  0.676    1.50    -1.10   0.10
+otsu+ninguno+ninguno              0.536  0.310   0.648  0.781  0.610  0.685    1.30    -0.90   0.05
+voto3+ninguno+ninguno             0.513  0.282   0.589  0.781  0.610  0.685    1.30    -0.90   0.08
+kmeans+guiado+ninguno             0.512  0.280   0.596  0.857  0.585  0.696    1.50    -1.30   0.08
+voto3+guiado+ninguno              0.512  0.280   0.596  0.857  0.585  0.696    1.50    -1.30   0.08
+kmeans+srad+ninguno               0.511  0.283   0.595  0.839  0.634  0.722    1.20    -1.00   0.11
+voto3+srad+ninguno                0.511  0.283   0.595  0.839  0.634  0.722    1.20    -1.00   0.11
+multiotsu+guiado+ninguno          0.504  0.272   0.596  0.852  0.561  0.676    1.60    -1.40   0.05
+kmeans+ninguno+ninguno            0.503  0.275   0.589  0.774  0.585  0.667    1.20    -1.00   0.08
+multiotsu+srad+ninguno            0.500  0.275   0.594  0.806  0.610  0.694    1.00    -1.00   0.09
+li+srad+ninguno                   0.474  0.337   0.617  0.857  0.585  0.696    1.30    -1.30   0.09
+voto5+srad+ninguno                0.474  0.337   0.617  0.857  0.585  0.696    1.30    -1.30   0.11
+li+ninguno+ninguno                0.468  0.332   0.618  0.800  0.585  0.676    1.10    -1.10   0.05
+voto5+ninguno+ninguno             0.468  0.332   0.618  0.800  0.585  0.676    1.10    -1.10   0.08
+
+Dice: por imagen, unión de folículos vs. máscara manual. P/R/F1: por folículo, sumando
+todas las imágenes; un folículo manual está 'encontrado' si algún segmentado lo cubre con
+IoU >= 0.5 (y al revés para la precisión). |Δn|: error absoluto medio del conteo;
+sesgo n: automático - manual (+ = de más).
+
+FINALISTAS (selección automática; 8 de 105)
+  Regla 1: Dice mayor que el del predictor vacío (0.000 = 0 de 10 zonas sin folículos).
+  Regla 2: ninguna otra la supera en Dice Y en F1 por folículo, las dos por al menos 0.02.
+  li+mediana5+ninguno  voto5+mediana5+ninguno  li+mediana_wiener+ninguno  voto5+mediana_wiener+ninguno  li+perona+ninguno  voto5+perona+ninguno  li+tv+ninguno  voto5+tv+ninguno
+  Descartadas por regla 1: 0 | por regla 2: 97
+  Para el paso siguiente: --combos li+mediana5+ninguno voto5+mediana5+ninguno li+mediana_wiener+ninguno voto5+mediana_wiener+ninguno li+perona+ninguno voto5+perona+ninguno li+tv+ninguno voto5+tv+ninguno
+
+Friedman entre las 105 combinaciones (Dice por imagen): chi2 = 84.6, p = 0.92
+Wilcoxon pareado de 'li+mediana5+ninguno' contra cada una (p con Bonferroni, 104 comparaciones):
+  li+mediana5+ninguno vs voto5+mediana5+ninguno           p = 1
+  li+mediana5+ninguno vs isodata+lee5+ninguno             p = 1
+  li+mediana5+ninguno vs otsu+lee5+ninguno                p = 1
+  li+mediana5+ninguno vs otsu+kuan5+ninguno               p = 1
+  li+mediana5+ninguno vs isodata+kuan5+ninguno            p = 1
+  li+mediana5+ninguno vs otsu+wiener5+ninguno             p = 1
+  li+mediana5+ninguno vs isodata+wiener5+ninguno          p = 1
+  li+mediana5+ninguno vs otsu+srad+ninguno                p = 1
+  li+mediana5+ninguno vs isodata+wiener3+ninguno          p = 1
+  li+mediana5+ninguno vs isodata+bilateral+ninguno        p = 1
+  li+mediana5+ninguno vs otsu+wiener3+ninguno             p = 1
+  li+mediana5+ninguno vs otsu+bilateral+ninguno           p = 1
+  li+mediana5+ninguno vs otsu+frost7+ninguno              p = 1
+  li+mediana5+ninguno vs otsu+tv+ninguno                  p = 1
+  li+mediana5+ninguno vs otsu+gauss1.0+ninguno            p = 1
+  li+mediana5+ninguno vs isodata+frost7+ninguno           p = 1
+  li+mediana5+ninguno vs isodata+tv+ninguno               p = 1
+  li+mediana5+ninguno vs li+nlm+ninguno                   p = 1
+  li+mediana5+ninguno vs voto5+nlm+ninguno                p = 1
+  li+mediana5+ninguno vs isodata+nlm+ninguno              p = 1
+  li+mediana5+ninguno vs otsu+nlm+ninguno                 p = 1
+  li+mediana5+ninguno vs li+mediana_wiener+ninguno        p = 1
+  li+mediana5+ninguno vs voto5+mediana_wiener+ninguno     p = 1
+  li+mediana5+ninguno vs li+perona+ninguno                p = 1
+  li+mediana5+ninguno vs voto5+perona+ninguno             p = 1
+  li+mediana5+ninguno vs isodata+gauss1.0+ninguno         p = 1
+  li+mediana5+ninguno vs otsu+mediana_wiener+ninguno      p = 1
+  li+mediana5+ninguno vs isodata+mediana_wiener+ninguno   p = 1
+  li+mediana5+ninguno vs multiotsu+ninguno+ninguno        p = 1
+  li+mediana5+ninguno vs li+tv+ninguno                    p = 1
+  li+mediana5+ninguno vs voto5+tv+ninguno                 p = 1
+  li+mediana5+ninguno vs isodata+guiado+ninguno           p = 1
+  li+mediana5+ninguno vs isodata+perona+ninguno           p = 1
+  li+mediana5+ninguno vs otsu+perona+ninguno              p = 1
+  li+mediana5+ninguno vs kmeans+kuan5+ninguno             p = 1
+  li+mediana5+ninguno vs voto3+kuan5+ninguno              p = 1
+  li+mediana5+ninguno vs kmeans+wiener3+ninguno           p = 1
+  li+mediana5+ninguno vs voto3+wiener3+ninguno            p = 1
+  li+mediana5+ninguno vs otsu+guiado+ninguno              p = 1
+  li+mediana5+ninguno vs multiotsu+mediana5+ninguno       p = 1
+  li+mediana5+ninguno vs isodata+mediana5+ninguno         p = 1
+  li+mediana5+ninguno vs voto3+lee5+ninguno               p = 1
+  li+mediana5+ninguno vs kmeans+mediana5+ninguno          p = 1
+  li+mediana5+ninguno vs voto3+mediana5+ninguno           p = 1
+  li+mediana5+ninguno vs li+wiener5+ninguno               p = 1
+  li+mediana5+ninguno vs voto5+wiener5+ninguno            p = 1
+  li+mediana5+ninguno vs kmeans+lee5+ninguno              p = 1
+  li+mediana5+ninguno vs multiotsu+kuan5+ninguno          p = 1
+  li+mediana5+ninguno vs multiotsu+lee5+ninguno           p = 1
+  li+mediana5+ninguno vs multiotsu+wiener3+ninguno        p = 1
+  li+mediana5+ninguno vs kmeans+perona+ninguno            p = 1
+  li+mediana5+ninguno vs voto3+perona+ninguno             p = 1
+  li+mediana5+ninguno vs otsu+mediana5+ninguno            p = 1
+  li+mediana5+ninguno vs li+guiado+ninguno                p = 1
+  li+mediana5+ninguno vs voto5+guiado+ninguno             p = 1
+  li+mediana5+ninguno vs kmeans+gauss1.0+ninguno          p = 1
+  li+mediana5+ninguno vs voto3+gauss1.0+ninguno           p = 1
+  li+mediana5+ninguno vs multiotsu+nlm+ninguno            p = 1
+  li+mediana5+ninguno vs multiotsu+gauss1.0+ninguno       p = 1
+  li+mediana5+ninguno vs li+frost7+ninguno                p = 1
+  li+mediana5+ninguno vs voto5+frost7+ninguno             p = 1
+  li+mediana5+ninguno vs kmeans+nlm+ninguno               p = 1
+  li+mediana5+ninguno vs voto3+nlm+ninguno                p = 1
+  li+mediana5+ninguno vs multiotsu+perona+ninguno         p = 1
+  li+mediana5+ninguno vs kmeans+bilateral+ninguno         p = 1
+  li+mediana5+ninguno vs voto3+bilateral+ninguno          p = 1
+  li+mediana5+ninguno vs li+bilateral+ninguno             p = 1
+  li+mediana5+ninguno vs voto5+bilateral+ninguno          p = 1
+  li+mediana5+ninguno vs multiotsu+bilateral+ninguno      p = 1
+  li+mediana5+ninguno vs multiotsu+wiener5+ninguno        p = 1
+  li+mediana5+ninguno vs voto3+wiener5+ninguno            p = 1
+  li+mediana5+ninguno vs kmeans+wiener5+ninguno           p = 1
+  li+mediana5+ninguno vs li+wiener3+ninguno               p = 1
+  li+mediana5+ninguno vs voto5+wiener3+ninguno            p = 1
+  li+mediana5+ninguno vs li+kuan5+ninguno                 p = 1
+  li+mediana5+ninguno vs voto5+kuan5+ninguno              p = 1
+  li+mediana5+ninguno vs li+lee5+ninguno                  p = 1
+  li+mediana5+ninguno vs voto5+lee5+ninguno               p = 1
+  li+mediana5+ninguno vs voto3+frost7+ninguno             p = 1
+  li+mediana5+ninguno vs li+gauss1.0+ninguno              p = 1
+  li+mediana5+ninguno vs voto5+gauss1.0+ninguno           p = 1
+  li+mediana5+ninguno vs kmeans+frost7+ninguno            p = 1
+  li+mediana5+ninguno vs isodata+ninguno+ninguno          p = 1
+  li+mediana5+ninguno vs isodata+srad+ninguno             p = 1
+  li+mediana5+ninguno vs multiotsu+frost7+ninguno         p = 1
+  li+mediana5+ninguno vs multiotsu+mediana_wiener+ninguno p = 1
+  li+mediana5+ninguno vs kmeans+mediana_wiener+ninguno    p = 1
+  li+mediana5+ninguno vs voto3+mediana_wiener+ninguno     p = 1
+  li+mediana5+ninguno vs multiotsu+tv+ninguno             p = 1
+  li+mediana5+ninguno vs kmeans+tv+ninguno                p = 1
+  li+mediana5+ninguno vs voto3+tv+ninguno                 p = 1
+  li+mediana5+ninguno vs otsu+ninguno+ninguno             p = 1
+  li+mediana5+ninguno vs voto3+ninguno+ninguno            p = 1
+  li+mediana5+ninguno vs kmeans+guiado+ninguno            p = 1
+  li+mediana5+ninguno vs voto3+guiado+ninguno             p = 1
+  li+mediana5+ninguno vs kmeans+srad+ninguno              p = 1
+  li+mediana5+ninguno vs voto3+srad+ninguno               p = 1
+  li+mediana5+ninguno vs multiotsu+guiado+ninguno         p = 1
+  li+mediana5+ninguno vs kmeans+ninguno+ninguno           p = 1
+  li+mediana5+ninguno vs multiotsu+srad+ninguno           p = 1
+  li+mediana5+ninguno vs li+srad+ninguno                  p = 1
+  li+mediana5+ninguno vs voto5+srad+ninguno               p = 1
+  li+mediana5+ninguno vs li+ninguno+ninguno               p = 1
+  li+mediana5+ninguno vs voto5+ninguno+ninguno            p = 1
+
+No elegir solo por Dice: mirar reports/seg_dice_overlays.png (verde = manual, rojo =
+automática). Con pocas imágenes las diferencias chicas entre combinaciones son ruido.
