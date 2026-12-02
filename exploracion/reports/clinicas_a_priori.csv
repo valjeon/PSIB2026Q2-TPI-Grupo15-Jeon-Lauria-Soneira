@@ -1,0 +1,13 @@
+exp,feat,modelo,acc,auc,sens,espec,acc_ic,auc_ic
+B_solo_DV,n_foliculos,random_forest,0.74,0.791,0.923,0.676,"[0.62,0.86]","[0.64,0.92]"
+B_solo_DV,n_foliculos,mlp,0.82,0.827,0.615,0.892,"[0.72,0.92]","[0.70,0.93]"
+B_solo_DV,n_foliculos,logistica,0.74,0.83,0.923,0.676,"[0.62,0.86]","[0.70,0.93]"
+B_solo_DV,clinicas5,random_forest,0.7,0.798,0.615,0.73,"[0.58,0.82]","[0.66,0.91]"
+B_solo_DV,clinicas5,mlp,0.8,0.861,0.538,0.892,"[0.70,0.90]","[0.75,0.95]"
+B_solo_DV,clinicas5,logistica,0.78,0.865,0.846,0.757,"[0.66,0.90]","[0.75,0.95]"
+A_todas,n_foliculos,random_forest,0.569,0.773,0.941,0.415,"[0.47,0.69]","[0.64,0.88]"
+A_todas,n_foliculos,mlp,0.569,0.825,0.941,0.415,"[0.47,0.69]","[0.71,0.92]"
+A_todas,n_foliculos,logistica,0.707,0.825,0.941,0.61,"[0.59,0.81]","[0.71,0.92]"
+A_todas,clinicas5,random_forest,0.672,0.699,0.647,0.683,"[0.55,0.79]","[0.54,0.85]"
+A_todas,clinicas5,mlp,0.655,0.657,0.529,0.707,"[0.53,0.78]","[0.49,0.82]"
+A_todas,clinicas5,logistica,0.638,0.811,0.824,0.561,"[0.52,0.76]","[0.67,0.93]"

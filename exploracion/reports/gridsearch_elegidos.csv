@@ -1,0 +1,18 @@
+modelo,entrada,parametro,valor,veces_elegido
+random_forest,completas,max_depth,3,39
+random_forest,completas,max_depth,6,11
+random_forest,completas,min_samples_leaf,5,26
+random_forest,completas,min_samples_leaf,2,24
+random_forest,clinicas5,max_depth,3,48
+random_forest,clinicas5,max_depth,6,2
+random_forest,clinicas5,min_samples_leaf,5,46
+random_forest,clinicas5,min_samples_leaf,2,4
+mlp,completas,alpha,1.0,43
+mlp,completas,alpha,0.001,5
+mlp,completas,alpha,0.1,2
+mlp,completas,hidden_layer_sizes,"(32, 16)",50
+mlp,clinicas5,alpha,1.0,34
+mlp,clinicas5,alpha,0.001,11
+mlp,clinicas5,alpha,0.1,5
+mlp,clinicas5,hidden_layer_sizes,"(32, 16)",30
+mlp,clinicas5,hidden_layer_sizes,"(16,)",20

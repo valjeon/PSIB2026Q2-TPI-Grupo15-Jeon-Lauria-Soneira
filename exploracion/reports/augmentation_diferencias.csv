@@ -1,0 +1,9 @@
+modelo,experimento,metrica,aug_bien_menos_sin_aug,ic95,incluye_cero
+random_forest,A_todas,acc,-0.017,"[-0.07, 0.03]",True
+random_forest,A_todas,auc,0.013,"[-0.07, 0.10]",True
+random_forest,B_solo_DV,acc,-0.02,"[-0.08, 0.04]",True
+random_forest,B_solo_DV,auc,-0.098,"[-0.22, 0.00]",True
+mlp,A_todas,acc,-0.052,"[-0.14, 0.03]",True
+mlp,A_todas,auc,-0.013,"[-0.08, 0.05]",True
+mlp,B_solo_DV,acc,0.0,"[-0.06, 0.06]",True
+mlp,B_solo_DV,auc,-0.004,"[-0.08, 0.06]",True

@@ -1,0 +1,9 @@
+modelo,experimento,metrica,diferencia_completas_menos_sin_wavelet,ic95,incluye_cero
+random_forest,A_todas_LOEO,acc,0.103,"[-0.02, 0.22]",True
+random_forest,A_todas_LOEO,auc,0.06,"[-0.03, 0.15]",True
+random_forest,B_solo_DV_LOEO,acc,0.04,"[-0.08, 0.16]",True
+random_forest,B_solo_DV_LOEO,auc,0.025,"[-0.04, 0.10]",True
+mlp,A_todas_LOEO,acc,0.086,"[0.00, 0.19]",True
+mlp,A_todas_LOEO,auc,0.026,"[-0.06, 0.12]",True
+mlp,B_solo_DV_LOEO,acc,0.0,"[-0.10, 0.10]",True
+mlp,B_solo_DV_LOEO,auc,0.029,"[-0.07, 0.14]",True
