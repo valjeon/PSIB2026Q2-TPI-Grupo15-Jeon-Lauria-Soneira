@@ -1,0 +1,15 @@
+imagen,clase,mascara,n_foliculos,conjunto,tam,zx,zy,zlado
+data/clean/notinfected/dv_normal_31.jpg,notinfected,mascaras_dv_completa_p3/notinfected__dv_normal_31.png,7,reporte,256,0,0,256
+data/clean/infected/dv_pco_11.jpg,infected,mascaras_dv_completa_p3/infected__dv_pco_11.png,9,ajuste,256,0,0,256
+data/clean/infected/dv_pco_6.jpg,infected,mascaras_dv_completa_p3/infected__dv_pco_6.png,10,ajuste,256,0,0,256
+data/clean/notinfected/dv_normal_19.jpg,notinfected,mascaras_dv_completa_p3/notinfected__dv_normal_19.png,9,ajuste,256,0,0,256
+data/clean/notinfected/dv_normal_5.jpg,notinfected,mascaras_dv_completa_p3/notinfected__dv_normal_5.png,5,ajuste,256,0,0,256
+data/clean/infected/dv_pco_3.jpg,infected,mascaras_dv_completa_p3/infected__dv_pco_3.png,16,reporte,256,0,0,256
+data/clean/infected/dv_pco_8.jpg,infected,mascaras_dv_completa_p3/infected__dv_pco_8.png,8,ajuste,256,0,0,256
+data/clean/notinfected/dv_normal_34.jpg,notinfected,mascaras_dv_completa_p3/notinfected__dv_normal_34.png,6,reporte,256,0,0,256
+data/clean/notinfected/dv_normal_15.jpg,notinfected,mascaras_dv_completa_p3/notinfected__dv_normal_15.png,2,reporte,256,0,0,256
+data/clean/notinfected/dv_normal_24.jpg,notinfected,mascaras_dv_completa_p3/notinfected__dv_normal_24.png,9,reporte,256,0,0,256
+data/clean/notinfected/dv_normal_2.jpg,notinfected,mascaras_dv_completa_p3/notinfected__dv_normal_2.png,11,ajuste,256,0,0,256
+data/clean/notinfected/dv_normal_37.jpg,notinfected,mascaras_dv_completa_p3/notinfected__dv_normal_37.png,4,ajuste,256,0,0,256
+data/clean/notinfected/dv_normal_11.jpg,notinfected,mascaras_dv_completa_p3/notinfected__dv_normal_11.png,6,ajuste,256,0,0,256
+data/clean/notinfected/dv_normal_29.jpg,notinfected,mascaras_dv_completa_p3/notinfected__dv_normal_29.png,5,ajuste,256,0,0,256
