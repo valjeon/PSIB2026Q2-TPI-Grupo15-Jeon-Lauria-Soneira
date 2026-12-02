@@ -16,8 +16,8 @@ ecografia_id = columna 'grupo' de splits2.csv: 8 ecografías originales en Kaggl
 (4 SOP, 4 sanas) y 50 pacientes en Dataverse (hasta 3 imágenes por paciente).
 
 Uso (desde la raíz del repo)
-    python procesamiento/wavelet_pca.py extraer
-    python procesamiento/wavelet_pca.py pca
+    python exploracion/anexo/wavelet_pca.py extraer
+    python exploracion/anexo/wavelet_pca.py pca
 """
 import argparse
 import csv
@@ -31,7 +31,8 @@ import pywt
 
 AQUI = Path(__file__).resolve().parent
 sys.path.insert(0, str(AQUI))
-ROOT = AQUI.parent
+ROOT = AQUI.parent.parent
+sys.path.insert(0, str(ROOT / "procesamiento"))
 SALIDA = ROOT / "exploracion" / "reports"
 
 from segmentacion import segment_detalle          # noqa: E402

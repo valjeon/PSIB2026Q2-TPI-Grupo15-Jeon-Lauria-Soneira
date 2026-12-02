@@ -7,7 +7,7 @@ MLP) más regresión logística, validación leave-one-ecografía-out, IC95% por
 Salida: exploracion/reports/clinicas_a_priori.csv
 
 Uso (desde la raíz del repo)
-    python procesamiento/clinicas_a_priori.py
+    python exploracion/anexo/clinicas_a_priori.py
 """
 from pathlib import Path
 import sys, numpy as np, pandas as pd

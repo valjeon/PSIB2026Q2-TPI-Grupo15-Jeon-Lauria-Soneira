@@ -12,7 +12,7 @@ Experimentos: A (58 ecografías) y B (solo Dataverse). Intervalos y diferencias 
 bootstrap por ecografía (mismo esquema que ablacion_wavelet.py).
 
 Uso
-    python procesamiento/pca_pipeline.py
+    python exploracion/anexo/pca_pipeline.py
 """
 import sys
 from pathlib import Path

@@ -12,7 +12,7 @@ percentil 2,5-97,5. Además, la diferencia (completas - sin_wavelet) con el MISM
 si su intervalo incluye al 0, no hay evidencia de que wavelet aporte.
 
 Uso
-    python procesamiento/ablacion_wavelet.py
+    python exploracion/anexo/ablacion_wavelet.py
 """
 import sys
 from pathlib import Path

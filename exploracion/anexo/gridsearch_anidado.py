@@ -17,7 +17,7 @@ Grillas
   puntaje interno: AUC por imagen
 
 Uso (desde la raíz del repo)
-    python procesamiento/gridsearch_anidado.py
+    python exploracion/anexo/gridsearch_anidado.py
 """
 import sys
 import warnings

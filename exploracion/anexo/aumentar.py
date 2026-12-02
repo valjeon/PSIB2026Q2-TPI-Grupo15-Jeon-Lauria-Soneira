@@ -18,8 +18,8 @@ rotación de ±8°, zoom de 0,9 a 1,1 y cambio leve de brillo/contraste. No se u
 ni deformación elástica porque alteran la textura y la forma que medimos.
 
 Uso
-    python procesamiento/aumentar.py generar
-    python procesamiento/aumentar.py experimento
+    python exploracion/anexo/aumentar.py generar
+    python exploracion/anexo/aumentar.py experimento
 """
 import argparse
 import sys
@@ -33,7 +33,8 @@ from sklearn.model_selection import StratifiedKFold
 
 AQUI = Path(__file__).resolve().parent
 sys.path.insert(0, str(AQUI))
-ROOT = AQUI.parent
+ROOT = AQUI.parent.parent
+sys.path.insert(0, str(ROOT / "procesamiento"))
 SALIDA = ROOT / "exploracion" / "reports"
 
 from clasificacion_base import META, loeo, modelos, muestrear, por_ecografia   # noqa: E402

@@ -18,7 +18,7 @@ Experimentos
   Las características completas NO incluyen area_roi_px (variable de adquisición).
 
 Uso
-    python procesamiento/clasificacion_base.py
+    python exploracion/anexo/clasificacion_base.py
 """
 import argparse
 import warnings
@@ -33,7 +33,7 @@ from sklearn.neural_network import MLPClassifier
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent.parent
 SALIDA = ROOT / "exploracion" / "reports"
 META = ["imagen", "ecografia_id", "fuente", "clase"]
 warnings.filterwarnings("ignore")
