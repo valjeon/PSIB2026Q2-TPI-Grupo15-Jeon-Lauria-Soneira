@@ -22,7 +22,7 @@ Salidas (en reports/):
 
 Uso, desde la raíz del repo:
   python exploracion/clasificar.py
-  python exploracion/clasificar.py --rapido      # prueba rápida (menos árboles y bootstrap)
+  python exploracion/clasificar.py --rapido  # prueba rápida (menos árboles y bootstrap)
 """
 import argparse
 import os
