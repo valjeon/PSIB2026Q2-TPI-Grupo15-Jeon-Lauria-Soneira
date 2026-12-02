@@ -6,78 +6,176 @@ Grupos (= ecografías originales; las de Kaggle son aumentaciones de 8, las dem�
 
 PCOS vs sanas, fuente dv: 13 vs 37 grupos
 característica                    PCOS      sana    AUC  p perm.  inestab.
-densidad_x1e4px                  1.264     0.737   0.89   0.0001      0.00
-n_foliculos                      5.000     3.000   0.88   0.0001      0.00
-ratio_area_fol_estroma           0.066     0.033   0.79   0.0010      0.00
-frac_area_foliculos              0.060     0.031   0.79   0.0010      0.00
-area_total_px                 2267.000  1269.000   0.78   0.0012      0.00
+densidad_x1e4px                  1.725     0.989   0.89   0.0000      0.00
+n_foliculos                      7.000     4.000   0.88   0.0000         -
+dominancia_max                   0.265     0.397   0.16   0.0020      0.00
+ratio_area_fol_estroma           0.070     0.045   0.76   0.0054      0.00
+frac_area_foliculos              0.062     0.042   0.76   0.0059      0.00
 area_roi_px                  40619.000 40658.000   0.40   0.0068      0.00
-frac_area_rechazos               0.041     0.046   0.36   0.1330      0.00
-glcm_homogeneity                 0.791     0.801   0.41   0.2662      0.00
-glcm_dissimilarity               0.444     0.426   0.59   0.3139      0.00
-brillo_estroma                   0.297     0.314   0.41   0.3287      0.00
-glcm_contrast                    0.580     0.568   0.57   0.4821      0.00
-glcm_energy                      0.234     0.241   0.43   0.4970      0.00
-estroma_entropia                 5.250     5.228   0.54   0.6397      0.00
-estroma_std                      0.156     0.156   0.54   0.6528      0.00
-glcm_correlation                 0.953     0.953   0.53   0.8134      0.00
+area_total_px                 2523.000  1718.000   0.75   0.0102      0.00
+wav_H3_energia                   0.044     0.042   0.64   0.0387      0.00
+area_min_px                    138.000   159.000   0.35   0.0447      0.00
+circularidad_media               0.762     0.717   0.69   0.0718      0.00
+excentricidad_media              0.723     0.769   0.31   0.1525      0.00
+ratio_ejes_medio                 0.667     0.632   0.65   0.1775      0.00
+wav_D3_entropia                  3.552     3.475   0.60   0.1894      0.00
+brillo_foliculos                 0.071     0.087   0.37   0.1895      0.00
+area_media_px                  354.143   417.400   0.43   0.2346      0.00
+diam_eq_rel_medio                0.105     0.111   0.42   0.2428      0.00
+wav_H2_entropia                  3.373     3.490   0.38   0.2451      0.00
+wav_D1_entropia                  3.463     3.674   0.40   0.2545      0.00
+area_mediana_px                308.000   368.000   0.43   0.2572      0.00
+contraste_interfaz_medio        39.234    35.962   0.61   0.2907      0.00
+wav_H3_entropia                  3.516     3.551   0.54   0.2926      0.00
+ratio_brillo_fol_estroma         0.229     0.284   0.40   0.2983      0.00
+glcm_homogeneity                 0.791     0.800   0.42   0.3016      0.00
+brillo_estroma                   0.306     0.319   0.41   0.3044      0.00
+wav_V1_entropia                  3.270     3.578   0.31   0.3167      0.00
+frac_area_rechazos               0.030     0.037   0.41   0.3329      0.00
+glcm_dissimilarity               0.444     0.427   0.58   0.3433      0.00
+contraste_michelson              0.628     0.558   0.60   0.3686      0.00
+wav_V2_entropia                  3.564     3.349   0.61   0.3751      0.00
+cnr_fol_estroma                  1.409     1.415   0.48   0.4314      0.00
+area_cv                          0.511     0.488   0.56   0.4435      0.00
+wav_A3_energia                   0.877     0.879   0.47   0.4471      0.00
+glcm_contrast                    0.580     0.569   0.58   0.4832      0.00
+wav_V3_energia                   0.020     0.016   0.55   0.4870      0.00
+glcm_energy                      0.236     0.242   0.44   0.4879      0.00
+cnr_interfaz_medio               1.560     1.542   0.57   0.4891      0.00
+estroma_entropia                 5.221     5.213   0.54   0.5920      0.00
+wav_H1_entropia                  3.592     3.564   0.54   0.5998      0.00
+estroma_std                      0.153     0.154   0.55   0.6031      0.00
+wav_D2_entropia                  3.566     3.517   0.48   0.6788      0.00
+wav_H1_energia                   0.007     0.007   0.35   0.7137      0.00
+area_max_px                    619.000   663.000   0.49   0.7299      0.00
+wav_D2_energia                   0.004     0.004   0.41   0.7609      0.00
+gradiente_borde_medio           74.948    72.808   0.54   0.8101      0.00
+wav_H2_energia                   0.022     0.025   0.40   0.8318      0.00
+wav_D3_energia                   0.010     0.010   0.45   0.8398      0.00
+diam_eq_rel_max                  0.139     0.144   0.50   0.8518      0.00
+solidez_media                    0.913     0.909   0.56   0.8678      0.00
+wav_V1_energia                   0.003     0.003   0.48   0.8716      0.00
+wav_V3_entropia                  3.668     3.725   0.46   0.8823      0.00
+glcm_correlation                 0.953     0.952   0.55   0.8865      0.00
+wav_D1_energia                   0.002     0.002   0.43   0.9005      0.00
+wav_V2_energia                   0.007     0.007   0.46   0.9257      0.00
+wav_A3_entropia                  4.298     4.393   0.47   0.9864      0.00
 
 PCOS vs sanas, fuente kaggle: 4 vs 4 grupos
 característica                    PCOS      sana    AUC  p perm.  inestab.
-n_foliculos                      8.000     1.000   1.00   0.0286      0.11
-area_roi_px                  42846.250 28058.000   1.00   0.0286      0.30
-frac_area_foliculos              0.073     0.005   1.00   0.0286      0.09
-ratio_area_fol_estroma           0.084     0.005   1.00   0.0286      0.08
-area_total_px                 3142.000   133.250   1.00   0.0286      0.09
-area_cv                          0.548     0.000   1.00   0.0286      0.28
-solidez_media                    0.922     0.891   1.00   0.0286      0.50
-brillo_foliculos                 0.063     0.147   0.00   0.0286      0.19
-ratio_brillo_fol_estroma         0.201     0.431   0.00   0.0286      0.15
-contraste_michelson              0.666     0.399   1.00   0.0286      0.15
-densidad_x1e4px                  1.848     0.300   0.94   0.0571      0.14
-estroma_std                      0.164     0.123   0.94   0.0571      0.06
-glcm_correlation                 0.945     0.854   0.94   0.0571      0.09
-area_media_px                  388.928   112.500   0.94   0.0571      0.18
-area_max_px                    921.000   121.250   0.94   0.0571      0.15
-dominancia_max                   0.324     1.000   0.06   0.0571      0.24
-diam_eq_rel_max                  0.168     0.081   0.94   0.0571      0.18
-dist_vecino_rel                  0.138     0.549   0.06   0.0571      0.19
-cnr_interfaz_medio               1.728     1.498   0.94   0.0571      0.27
-estroma_entropia                 5.316     4.926   0.88   0.0857      0.06
-area_mediana_px                367.875   112.500   0.88   0.0857      0.22
-clark_evans_R                    0.970     1.855   0.19   0.1143      0.20
-excentricidad_media              0.770     0.838   0.19   0.1429      0.68
-frac_area_rechazos               0.058     0.025   0.88   0.1714      0.31
-ratio_ejes_medio                 0.620     0.545   0.75   0.1714      0.75
-diam_eq_rel_medio                0.106     0.076   0.75   0.2286      0.23
-gradiente_borde_medio           86.041   105.122   0.25   0.2286      0.35
-contraste_interfaz_medio        41.795    34.641   0.69   0.3143      0.16
-glcm_dissimilarity               0.482     0.595   0.31   0.4000      0.15
-glcm_contrast                    0.786     1.010   0.31   0.4286      0.17
-glcm_energy                      0.220     0.243   0.31   0.4286      0.14
-glcm_homogeneity                 0.784     0.744   0.69   0.4571      0.14
-area_min_px                    117.500   103.500   0.50   0.7714      0.79
-brillo_estroma                   0.311     0.287   0.56   0.8571      0.15
-cnr_fol_estroma                  1.306     1.379   0.56   0.9143      0.24
-circularidad_media               0.773     0.777   0.50   0.9429      0.74
+n_foliculos                      9.500     1.750   1.00   0.0286      0.12
+area_roi_px                  42846.750 28058.000   1.00   0.0286      0.30
+densidad_x1e4px                  2.264     0.533   1.00   0.0286      0.16
+frac_area_foliculos              0.089     0.009   1.00   0.0286      0.11
+ratio_area_fol_estroma           0.104     0.009   1.00   0.0286      0.10
+area_total_px                 3807.250   240.000   1.00   0.0286      0.11
+area_media_px                  369.639   136.083   1.00   0.0286      0.14
+area_max_px                    925.000   169.000   1.00   0.0286      0.18
+area_cv                          0.655     0.122   1.00   0.0286      0.37
+dominancia_max                   0.294     0.727   0.00   0.0286      0.32
+diam_eq_rel_max                  0.168     0.093   1.00   0.0286      0.24
+solidez_media                    0.918     0.889   1.00   0.0286      0.53
+brillo_foliculos                 0.065     0.154   0.00   0.0286      0.20
+ratio_brillo_fol_estroma         0.204     0.480   0.00   0.0286      0.18
+contraste_michelson              0.661     0.353   1.00   0.0286      0.17
+estroma_std                      0.163     0.123   0.94   0.0571      0.06
+glcm_correlation                 0.944     0.854   0.94   0.0571      0.09
+area_mediana_px                326.375   120.000   0.94   0.0571      0.20
+cnr_interfaz_medio               1.678     1.397   0.94   0.0571      0.30
+wav_D2_energia                   0.005     0.021   0.06   0.0571      0.14
+wav_V1_energia                   0.003     0.014   0.06   0.0571      0.16
+wav_D1_entropia                  1.492     2.719   0.06   0.0571      0.14
+estroma_entropia                 5.309     4.925   0.88   0.0857      0.07
+excentricidad_media              0.774     0.827   0.12   0.0857      0.68
+dist_vecino_rel                  0.152     0.542   0.12   0.0857      0.28
+wav_A3_energia                   0.829     0.666   0.88   0.0857      0.12
+wav_D3_energia                   0.014     0.025   0.12   0.0857      0.14
+wav_V2_energia                   0.014     0.032   0.12   0.0857      0.21
+wav_H2_energia                   0.033     0.060   0.12   0.1143      0.14
+wav_D1_energia                   0.001     0.005   0.12   0.1143      0.09
+ratio_ejes_medio                 0.611     0.546   0.81   0.1143      0.87
+wav_V3_energia                   0.027     0.035   0.19   0.1143      0.21
+wav_H3_energia                   0.052     0.070   0.12   0.1429      0.19
+wav_H1_energia                   0.008     0.036   0.12   0.1429      0.18
+wav_V1_entropia                  1.947     2.418   0.19   0.1714      0.24
+wav_V3_entropia                  2.823     3.155   0.19   0.2000      0.53
+wav_H1_entropia                  2.471     2.818   0.19   0.2286      0.24
+clark_evans_R                    1.040     1.797   0.25   0.2286      0.25
+wav_V2_entropia                  2.505     2.967   0.25   0.2286      0.31
+diam_eq_rel_medio                0.101     0.081   0.75   0.2571      0.27
+contraste_interfaz_medio        38.111    31.060   0.75   0.2571      0.22
+gradiente_borde_medio           81.059    95.857   0.31   0.2571      0.37
+circularidad_media               0.769     0.727   0.75   0.2857      0.81
+frac_area_rechazos               0.048     0.022   0.69   0.2857      0.40
+wav_D2_entropia                  2.742     3.088   0.31   0.3143      0.46
+cnr_fol_estroma                  1.363     1.244   0.69   0.3714      0.37
+glcm_energy                      0.222     0.244   0.25   0.4000      0.14
+wav_H3_entropia                  3.211     3.308   0.31   0.4000      0.52
+glcm_contrast                    0.800     1.004   0.31   0.4571      0.18
+glcm_dissimilarity               0.484     0.595   0.31   0.4571      0.15
+glcm_homogeneity                 0.783     0.743   0.69   0.4857      0.15
+wav_A3_entropia                  3.877     3.654   0.69   0.5714      0.42
+wav_D3_entropia                  3.087     3.231   0.38   0.5714      0.38
+brillo_estroma                   0.316     0.287   0.62   0.7143      0.16
+wav_H2_entropia                  3.094     3.168   0.44   0.7143      0.57
+area_min_px                    100.000   107.500   0.44   0.8000      0.73
 
 PCOS vs sanas, fuente TODAS (permutando etiquetas dentro de cada fuente): 17 vs 41 grupos
 característica                    PCOS      sana    AUC  p perm.  inestab.  mismo sentido
-densidad_x1e4px                  1.264     0.737   0.89   0.0000      0.02             si
-n_foliculos                      5.000     3.000   0.88   0.0000      0.02             si
-ratio_area_fol_estroma           0.074     0.029   0.80   0.0001      0.01             si
-frac_area_foliculos              0.067     0.027   0.80   0.0001      0.01             si
-area_total_px                 2708.000  1116.000   0.79   0.0001      0.01             si
-glcm_correlation                 0.952     0.951   0.54   0.1364      0.01             no
-estroma_std                      0.157     0.150   0.56   0.1511      0.01             no
+densidad_x1e4px                  1.725     0.983   0.89   0.0000      0.02             si
+n_foliculos                      7.000     4.000   0.89   0.0000      0.02             si
+dominancia_max                   0.265     0.404   0.15   0.0001      0.04             si
+frac_area_foliculos              0.071     0.041   0.77   0.0003      0.01             si
+ratio_area_fol_estroma           0.080     0.045   0.77   0.0004      0.01             si
+area_total_px                 2903.000  1678.000   0.75   0.0005      0.02             si
+brillo_foliculos                 0.071     0.097   0.36   0.0163      0.02             si
+wav_D1_entropia                  3.258     3.643   0.39   0.0228      0.01             si
+ratio_brillo_fol_estroma         0.217     0.287   0.39   0.0256      0.02             si
+circularidad_media               0.762     0.717   0.69   0.0400      0.04             si
+contraste_michelson              0.644     0.554   0.61   0.0426      0.02             si
+area_cv                          0.526     0.466   0.57   0.0496      0.04             si
+area_min_px                    127.000   155.000   0.35   0.0502      0.01             si
+wav_D2_energia                   0.004     0.004   0.39   0.0552      0.02             si
+cnr_interfaz_medio               1.611     1.532   0.58   0.0666      0.04             si
+excentricidad_media              0.745     0.770   0.31   0.0721      0.02             si
+ratio_ejes_medio                 0.635     0.620   0.66   0.0803      0.03             si
+wav_D3_energia                   0.012     0.011   0.44   0.0840      0.02             si
+wav_V2_energia                   0.008     0.008   0.45   0.0898      0.03             si
+wav_H1_energia                   0.007     0.007   0.34   0.1072      0.02             si
+wav_V1_energia                   0.003     0.003   0.47   0.1117      0.02             no
+wav_V1_entropia                  3.145     3.536   0.30   0.1144      0.02             si
+wav_H2_energia                   0.024     0.026   0.39   0.1242      0.02             si
+contraste_interfaz_medio        39.234    35.939   0.61   0.1257      0.03             si
+glcm_correlation                 0.952     0.951   0.57   0.1263      0.01             si
+estroma_std                      0.156     0.150   0.56   0.1363      0.01             no
+wav_D1_energia                   0.002     0.002   0.42   0.1369      0.01             no
 area_roi_px                  40703.000 40643.000   0.42   0.1643      0.04             no
-estroma_entropia                 5.257     5.213   0.55   0.2379      0.01             si
-glcm_energy                      0.230     0.241   0.43   0.3449      0.01             si
-brillo_estroma                   0.297     0.312   0.41   0.3909      0.01             no
-frac_area_rechazos               0.041     0.043   0.38   0.4744      0.02             no
-glcm_homogeneity                 0.791     0.799   0.42   0.7319      0.01             no
-glcm_contrast                    0.615     0.572   0.57   0.8005      0.02             no
-glcm_dissimilarity               0.444     0.428   0.58   0.8689      0.01             no
+wav_A3_energia                   0.877     0.878   0.48   0.2096      0.02             no
+wav_H2_entropia                  3.347     3.474   0.38   0.2109      0.04             si
+estroma_entropia                 5.244     5.190   0.55   0.2216      0.01             si
+solidez_media                    0.914     0.907   0.57   0.2503      0.04             si
+glcm_energy                      0.234     0.242   0.43   0.3383      0.01             si
+wav_D3_entropia                  3.482     3.433   0.59   0.3576      0.03             no
+wav_D2_entropia                  3.424     3.501   0.47   0.3705      0.03             no
+diam_eq_rel_max                  0.142     0.140   0.52   0.4049      0.02             no
+brillo_estroma                   0.306     0.318   0.42   0.4166      0.01             no
+wav_H3_entropia                  3.441     3.530   0.53   0.4939      0.03             si
+gradiente_borde_medio           74.948    75.535   0.53   0.5202      0.05             no
+area_max_px                    659.500   625.000   0.51   0.5252      0.02             no
+wav_V3_energia                   0.020     0.019   0.54   0.5301      0.03             no
+diam_eq_rel_medio                0.105     0.108   0.43   0.5430      0.02             no
+wav_V3_entropia                  3.543     3.715   0.45   0.5654      0.04             si
+area_mediana_px                308.000   315.500   0.45   0.5802      0.01             no
+area_media_px                  354.143   372.000   0.45   0.6368      0.01             no
+frac_area_rechazos               0.030     0.036   0.42   0.6560      0.02             no
+wav_H1_entropia                  3.425     3.543   0.53   0.6580      0.03             no
+cnr_fol_estroma                  1.408     1.405   0.49   0.6787      0.03             no
+glcm_homogeneity                 0.791     0.798   0.42   0.7380      0.01             no
+wav_A3_entropia                  4.222     4.355   0.47   0.7815      0.04             no
+glcm_contrast                    0.615     0.575   0.57   0.8516      0.02             no
+glcm_dissimilarity               0.444     0.431   0.58   0.8663      0.02             no
+wav_H3_energia                   0.047     0.043   0.62   0.9179      0.03             no
+wav_V2_entropia                  3.446     3.336   0.60   0.9697      0.03             no
 
 AUC: sobre medianas de grupo, calculado dentro de cada fuente (1 = todas las PCOS por encima
   de todas las sanas, 0,5 = nada). Con varias fuentes es el promedio de los AUC de cada una.
