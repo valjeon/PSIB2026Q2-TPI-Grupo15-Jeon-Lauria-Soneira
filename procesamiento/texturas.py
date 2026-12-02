@@ -30,7 +30,8 @@ import cv2
 import numpy as np
 from skimage import measure
 from skimage.feature import graycomatrix, graycoprops
-from segmentacion import metricas_foliculos, segment_detalle
+import pywt
+from segmentacion import UMBRALES_ORIGINALES, metricas_foliculos, segment_detalle
 
 ROOT = Path(__file__).resolve().parent # raíz del repo
 if ROOT.name == "procesamiento":
@@ -41,6 +42,46 @@ FONT = cv2.FONT_HERSHEY_SIMPLEX  # fuente de los textos en las figuras
 
 
 # Agranda una máscara r píxeles hacia todos lados
+# ---- Características wavelet (técnica avanzada) ----
+WAVELET, NIVELES_WAV = "db4", 3
+
+
+def _entropia_shannon(c, bins=32):
+    """Entropía de Shannon (bits) del histograma de |coeficientes| de una subbanda."""
+    h, _ = np.histogram(np.abs(c).ravel(), bins=bins)
+    p = h[h > 0] / h.sum()
+    return float(-(p * np.log2(p)).sum())
+
+
+def caracteristicas_wavelet(base, roi):
+    """Energía relativa y entropía por subbanda de la DWT (db4, 3 niveles) del campo útil.
+
+    Se recorta la caja del ROI y lo de afuera del abanico se rellena con la media interior,
+    para que el borde del abanico no genere coeficientes grandes artificiales.
+    Subbandas: aproximación A3 y detalles H, V, D de los niveles 1 (más fino, donde vive el
+    speckle) a 3 (más grueso). Energía relativa = energía de la subbanda / energía total.
+    Devuelve 20 valores: wav_<banda>_energia y wav_<banda>_entropia.
+    """
+    ys, xs = np.where(roi)
+    y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
+    g = base[y0:y1, x0:x1].astype(np.float32)
+    r = roi[y0:y1, x0:x1]
+    g = np.where(r, g, g[r].mean())
+    g = g - g.mean()
+    coef = pywt.wavedec2(g, WAVELET, level=NIVELES_WAV)   # [cA3, (cH3,cV3,cD3), ..., (cH1,cV1,cD1)]
+    bandas = {"A3": coef[0]}
+    for i, (h, v, d) in enumerate(coef[1:]):
+        nivel = NIVELES_WAV - i
+        bandas.update({f"H{nivel}": h, f"V{nivel}": v, f"D{nivel}": d})
+    energias = {k: float((c ** 2).sum()) for k, c in bandas.items()}
+    total = sum(energias.values()) or 1.0
+    out = {}
+    for k, c in bandas.items():
+        out[f"wav_{k}_energia"] = energias[k] / total
+        out[f"wav_{k}_entropia"] = _entropia_shannon(c)
+    return out
+
+
 def _dilatar(mask, r):
     k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1))
     return cv2.dilate(mask.astype(np.uint8), k).astype(bool)
@@ -546,10 +587,19 @@ def main():
     ap.add_argument("--contraste", default="ninguno")
     ap.add_argument("--margen-estroma", type=int, default=3)
     ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--wavelet", action="store_true",
+                    help="agrega 20 características wavelet (energía y entropía por subbanda)")
+    ap.add_argument("--umbrales-originales", action="store_true",
+                    help="usa los filtros de candidatos originales (contraste_min 30, solidez 0,85, "
+                         "circularidad 0,5, área máx. 5 %%) en vez de los del pipeline final v2")
+    ap.add_argument("--reportes", default="reports", help="carpeta de salida (relativa a la raíz)")
     ap.add_argument("--imagenes", type=int, default=0,
                     help="guardar una figura con las mediciones de N imágenes por grupo")
     ap.add_argument("--sin-montaje", action="store_true", help="no generar el montaje por grupo")
     args = ap.parse_args()
+    global REPORTES
+    REPORTES = ROOT / args.reportes
+    extra = UMBRALES_ORIGINALES if args.umbrales_originales else {}
 
     muestra = elegir_muestra(ROOT / args.splits, args.n_por_grupo, args.seed)
 
@@ -563,8 +613,11 @@ def main():
         if ruta is None:
             saltadas += 1
             continue
-        d = segment_detalle(ruta, filtro=args.filtro, contraste=args.contraste, metodo=args.metodo)
+        d = segment_detalle(ruta, filtro=args.filtro, contraste=args.contraste,
+                            metodo=args.metodo, **extra)
         f = caracteristicas(d, args.margen_estroma)
+        if args.wavelet:
+            f.update(caracteristicas_wavelet(d["base"], d["roi"]))
         claves = claves or list(f)
         filas.append(dict(path=r["path"], clase=r["clase"], label=r["label"], grupo=r["grupo"],
                           fuente=fuente_de(r["path"]), **f))
@@ -585,7 +638,7 @@ def main():
     if not filas:
         raise SystemExit("No encontré ninguna imagen (ni en data/clean ni en data/raw).")
 
-    REPORTES.mkdir(exist_ok=True)
+    REPORTES.mkdir(parents=True, exist_ok=True)
     _guardar_csv(REPORTES / "caracteristicas_imagenes.csv", filas)
     grupos = resumir_grupos(filas, claves)
     _guardar_csv(REPORTES / "caracteristicas_grupos.csv", list(grupos.values()))

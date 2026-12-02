@@ -185,11 +185,18 @@ def _reumbralar(lab, pre, area_max, elong_min, area_min, k, niveles=2):
     return out
 
 
+# Filtros de candidatos del pipeline FINAL (v2). Se relajaron respecto del original porque el
+# diagnóstico (exploracion/recall_segmentacion.py) mostró que el 22 % de los folículos manuales
+# se perdía en los filtros de forma. Se eligieron en la mitad "ajuste" de las anotaciones y se
+# confirmaron en la mitad "reporte": Dice 0,565 -> 0,664 sobre las 46 imágenes completas.
+UMBRALES_ORIGINALES = dict(area_max_frac=0.05, circ_min=0.50, solidez_min=0.85, contraste_min=30)
+
+
 def segment_detalle(entrada, filtro="wiener3", contraste="ninguno", tam=256,
                     conservar_aspecto=True, metodo="multiotsu",
-                    area_min=80, area_max_frac=0.05, circ_min=0.50, solidez_min=0.85,
+                    area_min=80, area_max_frac=0.08, circ_min=0.40, solidez_min=0.75,
                     reumbral=True,
-                    elong_min=0.35, contraste_min=30, contacto_max=0.25, anillo=4,
+                    elong_min=0.35, contraste_min=25, contacto_max=0.25, anillo=4,
                     sigma_umbral=2.0,
                     separar=True, min_dist=7):
    

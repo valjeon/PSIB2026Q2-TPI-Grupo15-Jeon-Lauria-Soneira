@@ -23,12 +23,22 @@ Salidas (en reports/):
 Uso, desde la raíz del repo:
   python exploracion/clasificar.py
   python exploracion/clasificar.py --rapido  # prueba rápida (menos árboles y bootstrap)
+  python exploracion/clasificar.py --extendido  # suma wavelet, PCA y control de adquisición
+
+Con --extendido (requiere tablas generadas con `texturas.py --wavelet`) se agregan:
+  - los mismos modelos con y sin las 20 características wavelet;
+  - los mismos modelos con PCA(5) dentro del pipeline (se ajusta con el entrenamiento de
+    cada vuelta del leave-one-out, nunca con la ecografía de prueba);
+  - un control de adquisición: regresión logística solo con area_roi_px;
+  - clasificacion_diferencias.csv: diferencia PAREADA (mismo remuestreo bootstrap) entre cada
+    versión y su referencia, con IC 95 %. Si el IC incluye 0, no hay evidencia de efecto.
 """
 import argparse
 import os
 import warnings
 import numpy as np
 import pandas as pd
+from sklearn.decomposition import PCA
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
@@ -65,6 +75,15 @@ def crear_modelo(nombre, n_arboles, semilla):
         return make_pipeline(imp, RandomForestClassifier(
             n_estimators=n_arboles, class_weight="balanced_subsample",
             min_samples_leaf=3, random_state=semilla))
+    if nombre == "random_forest_bal_pca":   # PCA(5) dentro del pipeline (sin fuga)
+        return make_pipeline(imp, StandardScaler(), PCA(n_components=5, random_state=semilla),
+                             RandomForestClassifier(
+            n_estimators=n_arboles, class_weight="balanced_subsample",
+            min_samples_leaf=3, random_state=semilla))
+    if nombre == "mlp_pca":
+        return make_pipeline(imp, StandardScaler(), PCA(n_components=5, random_state=semilla),
+                             MLPClassifier(
+            hidden_layer_sizes=(16,), alpha=1e-2, max_iter=3000, random_state=semilla))
     if nombre == "mlp":
         return make_pipeline(imp, StandardScaler(), MLPClassifier(
             hidden_layer_sizes=(16,), alpha=1e-2, max_iter=3000,
@@ -84,6 +103,24 @@ CONFIGS = [
     ("random_forest_bal",       "30", "prevalencia", "modelo 1"),
     ("mlp",                     "30", "prevalencia", "modelo 2"),
     ("regresion_logistica_bal", "3",  "0.5",         "referencia simple"),
+]
+# Con --extendido. Conjuntos: "30" características base, "30+wav" suma las 20 wavelet,
+# "3" las clínicas, "3+wav" las clínicas + wavelet, "area" solo area_roi_px (control).
+CONFIGS_EXT = [
+    ("random_forest_bal",       "30+wav", "prevalencia", "modelo 1 + wavelet"),
+    ("mlp",                     "30+wav", "prevalencia", "modelo 2 + wavelet"),
+    ("random_forest_bal_pca",   "30",     "prevalencia", "modelo 1 + PCA(5)"),
+    ("mlp_pca",                 "30",     "prevalencia", "modelo 2 + PCA(5)"),
+    ("regresion_logistica_bal", "3+wav",  "0.5",         "referencia simple + wavelet"),
+    ("regresion_logistica_bal", "area",   "0.5",         "control de adquisición (solo area_roi_px)"),
+]
+# (versión, referencia): se compara cada versión nueva con la que no la tiene
+PARES = [
+    ("random_forest_bal|30+wav|prevalencia", "random_forest_bal|30|prevalencia", "wavelet"),
+    ("mlp|30+wav|prevalencia",               "mlp|30|prevalencia",               "wavelet"),
+    ("random_forest_bal_pca|30|prevalencia", "random_forest_bal|30|prevalencia", "PCA(5)"),
+    ("mlp_pca|30|prevalencia",               "mlp|30|prevalencia",               "PCA(5)"),
+    ("regresion_logistica_bal|3+wav|0.5",    "regresion_logistica_bal|3|0.5",    "wavelet"),
 ]
 
 
@@ -109,6 +146,32 @@ def intervalos(y, p, umbral, n_boot, rng):
             for k in res}
 
 
+# diferencia pareada entre dos versiones: el MISMO remuestreo de ecografías para ambas
+def diferencia_pareada(y, p_a, u_a, p_b, u_b, n_boot, rng):
+    i1, i0 = np.where(y == 1)[0], np.where(y == 0)[0]
+    d = []
+    for _ in range(n_boot):
+        s = np.r_[rng.choice(i1, len(i1)), rng.choice(i0, len(i0))]
+        a, b = metricas(y[s], p_a[s], u_a[s]), metricas(y[s], p_b[s], u_b[s])
+        d.append({k: a[k] - b[k] for k in a})
+    d = pd.DataFrame(d)
+    punto_a, punto_b = metricas(y, p_a, u_a), metricas(y, p_b, u_b)
+    out = {}
+    for k in ("auc", "acc", "sens", "espec"):
+        lo, hi = d[k].quantile([.025, .975])
+        out[k] = round(punto_a[k] - punto_b[k], 3)
+        out[k + "_ic"] = "[{:.2f}, {:.2f}]".format(lo, hi)
+        out[k + "_incluye_0"] = bool(lo <= 0 <= hi)
+    return out
+
+
+def conjunto(nombre, todas, wav):
+    """Nombres de las características de cada conjunto (ver CONFIGS_EXT)."""
+    base = {"30": todas, "3": TRES, "area": ["area_roi_px"]}
+    sumar_wav = nombre.endswith("+wav")
+    return base[nombre.replace("+wav", "")] + (wav if sumar_wav else [])
+
+
 # main
 # lee de dónde leer los CSV, dónde guardar, la semilla y si es --rapido
 def main():
@@ -118,6 +181,8 @@ def main():
     ap.add_argument("--imagenes", default="reports/caracteristicas_imagenes.csv")
     ap.add_argument("--salida", default="reports")
     ap.add_argument("--semilla", type=int, default=0)
+    ap.add_argument("--extendido", action="store_true",
+                    help="suma wavelet, PCA y control de adquisición (ver docstring)")
     ap.add_argument("--rapido", action="store_true",
                     help="100 árboles y 200 remuestreos, para probar")
     a = ap.parse_args()
@@ -127,7 +192,10 @@ def main():
 # carga los datos de los CSV, calcula las características a usar y separa Dataverse y Kaggle
     grupos = pd.read_csv(a.grupos)
     imagenes = pd.read_csv(a.imagenes)
-    todas = caracteristicas(grupos)
+    todas = [c for c in caracteristicas(grupos) if not c.startswith("wav_")]
+    wav = [c[:-4] for c in grupos.columns if c.startswith("wav_") and c.endswith("_med")]
+    if a.extendido and not wav:
+        raise SystemExit("Faltan columnas wav_*: generar las tablas con texturas.py --wavelet")
     dv = grupos[grupos.fuente == "dv"].reset_index(drop=True)
     kg = imagenes[imagenes.fuente == "kaggle"].reset_index(drop=True)
     y_dv = dv.label.values
@@ -135,9 +203,9 @@ def main():
           f"Kaggle: {kg.grupo.nunique()} ecografías, {len(kg)} imágenes | "
           f"{len(todas)} características")
 
-    filas, preds = [], []
-    for nombre, nfeat, regla, rol in CONFIGS:
-        feats = todas if nfeat == "30" else TRES
+    filas, preds, guardado = [], [], {}
+    for nombre, nfeat, regla, rol in CONFIGS + (CONFIGS_EXT if a.extendido else []):
+        feats = conjunto(nfeat, todas, wav)
         X = dv[[f + "_med" for f in feats]].values
         print(f"  {nombre} ({nfeat} car., umbral {regla})...", flush=True)
 
@@ -159,6 +227,9 @@ def main():
         eco = (kg[["grupo", "label"]].assign(p=p_img)
                .groupby("grupo").agg(y=("label", "first"), p=("p", "median")))
 
+        guardado[f"{nombre}|{nfeat}|{regla}"] = dict(
+            y=y_dv, p=p_int, u=u_int, y_k=eco.y.values, p_k=eco.p.values,
+            u_k=np.full(len(eco), u_ext))
         casos = [
             ("interna_Dataverse", "ecografia", y_dv, p_int, u_int),
             ("externa_Kaggle", "ecografia", eco.y.values, eco.p.values,
@@ -167,7 +238,7 @@ def main():
              np.full(len(kg), u_ext)),
         ]
         for val, nivel, y, p, u in casos:
-            fila = {"modelo": nombre, "n_caracteristicas": int(nfeat),
+            fila = {"modelo": nombre, "conjunto": nfeat, "n_caracteristicas": len(feats),
                     "umbral": regla, "rol": rol, "validacion": val,
                     "nivel": nivel, "n": len(y), "n_sop": int(y.sum())}
             fila.update({k: round(v, 3) for k, v in metricas(y, p, u).items()}) # calcula las métricas y las redondea a 3 decimales
@@ -182,7 +253,7 @@ def main():
                    "grupo": g, "y": int(r.y), "p": round(r.p, 4), "umbral": round(u_ext, 3)}
                   for g, r in eco.iterrows()]
 
-    res = pd.DataFrame(filas)[["modelo", "n_caracteristicas", "umbral", "rol",
+    res = pd.DataFrame(filas)[["modelo", "conjunto", "n_caracteristicas", "umbral", "rol",
                                "validacion", "nivel", "n", "n_sop",
                                "acc", "acc_ic", "auc", "auc_ic",
                                "sens", "sens_ic", "espec", "espec_ic"]]
@@ -191,9 +262,27 @@ def main():
     pd.DataFrame(preds).to_csv(os.path.join(a.salida, "clasificacion_predicciones.csv"),
                                index=False)
 
+    if a.extendido:
+        dif = []
+        for nueva, ref, que in PARES:
+            if nueva not in guardado or ref not in guardado:
+                continue
+            N, R = guardado[nueva], guardado[ref]
+            for val, (y, pn, un, pr, ur) in (
+                    ("interna_Dataverse", (N["y"], N["p"], N["u"], R["p"], R["u"])),
+                    ("externa_Kaggle", (N["y_k"], N["p_k"], N["u_k"], R["p_k"], R["u_k"]))):
+                if val == "externa_Kaggle":   # con 8 ecografías el bootstrap no es informativo
+                    continue
+                fila = dict(efecto=que, version=nueva, referencia=ref, validacion=val)
+                fila.update(diferencia_pareada(y, pn, un, pr, ur, n_boot, rng))
+                dif.append(fila)
+        pd.DataFrame(dif).to_csv(os.path.join(a.salida, "clasificacion_diferencias.csv"), index=False)
+        print("\nDiferencia pareada (versión - referencia), validación interna en Dataverse:")
+        print(pd.DataFrame(dif)[["efecto", "version", "auc", "auc_ic", "acc", "acc_ic",
+                                 "sens", "sens_ic"]].to_string(index=False))
     pd.set_option("display.width", 200)
     print("\nResultados por ecografía (la evaluación correcta):")
-    print(res[res.nivel == "ecografia"][["modelo", "n_caracteristicas", "umbral",
+    print(res[res.nivel == "ecografia"][["modelo", "conjunto", "n_caracteristicas", "umbral",
                                          "validacion", "auc", "auc_ic", "sens",
                                          "espec"]].to_string(index=False))
     print(f"\nGuardado en {a.salida}/clasificacion_resultados.csv "

@@ -5,4 +5,4 @@ opencv-python>=4.5
 scikit-learn>=1.1
 scikit-image>=0.20
 matplotlib>=3.7
-pandas>=1.5
+pandas>=1.5PyWavelets
