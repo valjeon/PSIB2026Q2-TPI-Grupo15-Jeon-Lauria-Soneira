@@ -64,6 +64,8 @@ Cada archivo tiene comandos (`python procesamiento/<archivo>.py <comando> -h`):
 | `ensamble.py` | Corre la comparación de `segmentacion.py` con los filtros y segmentadores extra, y la votación entre segmentadores (`voto3`, `voto5`) |
 | `anotar_completa.py` | Anotación de folículos sobre la imagen completa, repartida entre las 3 anotadoras, y unión de las anotaciones |
 | `clasificar.py` | Clasificación por ecografía: random forest balanceado, MLP y regresión logística de referencia, con validación interna (leave-one-out en Dataverse) y externa (Kaggle) |
+| `figuras_mejoras.py` | Figuras del pipeline paso a paso sobre ecografías concretas: preprocesamiento, multi-Otsu, pasos de la segmentación, criterios de rechazo, regiones de las características y detección contra la máscara manual |
+
 
 ## Orden en que se corren
 Todos los comandos se corren desde la raíz del repositorio y en este orden.
