@@ -1,41 +1,43 @@
-"""Anotación de folículos sobre la IMAGEN COMPLETA (no solo el cuadrado de 128 px), Dataverse.
+"""Anotación de folículos sobre la imagen completa.
 
-Reutiliza la herramienta del TP (mismos controles y criterio). Reparte las imágenes entre
-las 3 personas para que nadie dibuje la misma. Guarda en mascaras_dv_completa_pN/ y .csv
-(zlado = 256 = toda la imagen, así `comparar` evalúa sobre todo el ovario sin cambios).
+Usa la herramienta de segmentacion.py.
+Reparte las imágenes entre los 3 integrantes.
+Guarda en mascaras_dv_completa_pN/ y su .csv.
+  --modo mismas : las 20 imágenes de ya anotadas en el cuadrado (permite comparar cuadrado vs imagen completa)
+  --modo nuevas : el resto de las imagenes de Dataverse
 
-  --modo mismas : las 20 imágenes de mascaras_dv.csv (permite comparar cuadrado vs imagen completa)
-  --modo nuevas : las demás imágenes de Dataverse con split=cv (más potencia para decidir)
+Uso (desde la raíz; N=1, 2 o 3):
+  python exploracion/anotar_completa.py --persona N --modo mismas
+  python exploracion/anotar_completa.py --persona N --modo nuevas
+  python exploracion/anotar_completa.py --unir
+El último comando junta los 3 CSV en mascaras_dv_completa.csv."""
 
-Ejemplos (desde la raíz del repo; reemplazar 1 por 2 o 3 según quién sea):
-  python exploracion/anotar_completa.py --persona 1 --modo mismas
-  python exploracion/anotar_completa.py --persona 1 --modo nuevas
-Después de anotar, unir los 3 CSV:  python exploracion/anotar_completa.py --unir
-"""
 import argparse
 import csv
 import sys
 from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
-sys.path.insert(0, str(AQUI.parent / "procesamiento"))
-import segmentacion as seg  # noqa: E402
+sys.path.insert(0, str(AQUI.parent / "procesamiento"))  # para poder importar segmentacion.py
+import segmentacion as seg
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--persona", type=int, choices=[1, 2, 3])
 ap.add_argument("--modo", choices=["mismas", "nuevas"], default="mismas")
 ap.add_argument("--unir", action="store_true")
+# los argumentos restantes se pasan a segmentacion.py
 a, resto = ap.parse_known_args()
 ROOT = seg.ROOT
 
+# junta las anotaciones de los 3 integrantes en un solo CSV
 if a.unir:
     filas = []
     for p in (1, 2, 3):
         f = ROOT / f"mascaras_dv_completa_p{p}.csv"
-        if f.exists():
+        if f.exists():  # si no se anotó se saltea
             filas += list(csv.DictReader(open(f, encoding="utf-8")))
     with open(ROOT / "mascaras_dv_completa.csv", "w", newline="", encoding="utf-8") as fh:
-        w = csv.DictWriter(fh, seg.CAMPOS)
+        w = csv.DictWriter(fh, seg.CAMPOS)  # se toman las mismas columnas que mascaras.csv
         w.writeheader(); w.writerows({k: r[k] for k in seg.CAMPOS} for r in filas)
     print(f"{len(filas)} imágenes -> mascaras_dv_completa.csv")
     raise SystemExit
@@ -43,11 +45,13 @@ if a.unir:
 if not a.persona:
     raise SystemExit("Falta --persona 1, 2 o 3")
 
+# imagenes ya anotadas en el cuadrado (modo 'mismas'), el resto son las nuevas (modo 'nuevas')
 previas = {r["imagen"] for r in csv.DictReader(open(ROOT / "mascaras_dv.csv", encoding="utf-8"))}
-_orig = seg.armar_muestra
+_orig = seg.armar_muestra   # toma funcion de preprocesamiento.py
 
 
 def _muestra(n, rng, splits, fuente, solo_cv=True):
+    # toma las imágenes que le tocan a la persona
     m, origen = _orig(1000, rng, splits, "dv", solo_cv=(a.modo == "nuevas"))
     rel = lambda p: p.relative_to(ROOT).as_posix()
     m = [(p, cl) for p, cl in m if (rel(p) in previas) == (a.modo == "mismas")]

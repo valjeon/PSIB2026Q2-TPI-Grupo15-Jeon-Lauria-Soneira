@@ -1,11 +1,12 @@
 """Votación por mayoría entre segmentadores de candidatos a folículo.
 
-Se enchufa en el único punto que cambia (`_umbral_oscuro`); todo lo demás del
-pipeline (apertura/cierre, re-umbral, watershed, filtros de forma y contraste)
-queda igual. Métodos nuevos: voto3 (multiotsu, isodata, kmeans), voto5
-(+ otsu y li; mayoría = 3 de 5).
+Reemplaza solo el umbral
+Agrega isodata, kmeans y:
+  voto3: multiotsu, isodata y kmeans (es folículo si lo marcan 2 de 3).
+  voto5: multiotsu, isodata, kmeans + otsu y li (es folículo si lo marcan 3 de 5).
+Los resultados se guardan en exploracion/reports/.
 
-Uso (desde la raíz del repo, sin tocar procesamiento/):
+Uso (desde la raíz del repo):
   python exploracion/ensamble.py comparar --mascaras mascaras.csv --conjunto ajuste \
       --metodos multiotsu voto3 voto5 --filtros wiener3 --contrastes ninguno
 """
@@ -19,14 +20,15 @@ from sklearn.cluster import KMeans
 
 AQUI = Path(__file__).resolve().parent
 sys.path.insert(0, str(AQUI.parent / "procesamiento"))
-import preprocesamiento as pre  # noqa: E402
-import segmentacion as seg  # noqa: E402
+import preprocesamiento as pre
+import segmentacion as seg
 sys.path.insert(0, str(AQUI))
-from filtros_extra import registrar  # noqa: E402
+from filtros_extra import registrar
 registrar(pre.FILTROS, pre.CONTRASTES)
 
-_orig = seg._umbral_oscuro
+_orig = seg._umbral_oscuro  # umbral original de segmentacion.py
 
+# segmentadores que vota cada ensamble
 VOTANTES = {
     "voto3": ["multiotsu", "isodata", "kmeans"],
     "voto5": ["multiotsu", "isodata", "kmeans", "otsu", "li"],
@@ -34,11 +36,13 @@ VOTANTES = {
 
 
 def _simple(pre, roi, metodo, sigma):
+    """Máscara de candidatos a folículo de un solo segmentador, dentro del abanico ecográfico.
+    Se agregan los segmentadores con el suavizado gaussiano previo."""
     if metodo in ("multiotsu", "otsu", "li"):
         return _orig(pre, roi, metodo, sigma)
     if sigma > 0:
         pre = cv2.GaussianBlur(pre, (0, 0), sigma)
-    vals = pre[roi]
+    vals = pre[roi]     # píxeles del abanico ecográfico
     if metodo == "isodata":
         return (pre < filters.threshold_isodata(vals)) & roi
     if metodo == "kmeans":
@@ -51,6 +55,8 @@ def _simple(pre, roi, metodo, sigma):
 
 
 def _umbral(pre, roi, metodo, sigma=2.0):
+    # reemplazo de seg._umbral_oscuro
+    # en los ensambles, cada segmentador vota por píxel y se considera folículo si la mayoría de segmentadores lo marcan
     if metodo in VOTANTES:
         v = VOTANTES[metodo]
         votos = sum(_simple(pre, roi, m, sigma).astype(np.uint8) for m in v)
@@ -60,10 +66,12 @@ def _umbral(pre, roi, metodo, sigma=2.0):
     return _orig(pre, roi, metodo, sigma)
 
 
-seg._umbral_oscuro = _umbral
+seg._umbral_oscuro = _umbral    # cambia al nuevo umbral
 
 if __name__ == "__main__":
+    # resultados en exploracion/reports/
     seg.REPORTES = AQUI / "reports"
     seg.REPORTES.mkdir(exist_ok=True)
+    # se corre un comando de segmentacion.py (por defecto: comparar), con los argumentos que se pasen a este script
     cmd = sys.argv[1] if len(sys.argv) > 1 else "comparar"
     seg.COMANDOS[cmd](sys.argv[2:])
