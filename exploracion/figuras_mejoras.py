@@ -4,7 +4,7 @@ Complementa a procesamiento/figuras.py (gráficos de resultados de la primera et
 procesamiento/: reproduce la segmentación de segmentacion.py paso a paso con sus mismas funciones
 y verifica, imagen por imagen, que el resultado coincide con segment_detalle.
 
-Por cada ecografía escribe en reports/figuras/proceso/<imagen>/:
+Por cada ecografía escribe en exploracion/reports/proceso/<imagen>/:
   p1_preprocesamiento.png          original, marcas detectadas, inpainting, recorte, 256 × 256 y abanico (ROI)
   p2_filtro_speckle.png            sin filtrar, filtro elegido y otros (--filtros-comp), con un recorte ampliado
   p3_multiotsu.png                 histograma del abanico con los umbrales de multi-Otsu y las 3 clases
@@ -12,14 +12,14 @@ Por cada ecografía escribe en reports/figuras/proceso/<imagen>/:
   p5_criterios_candidatos.png      cada candidato: aceptado o el criterio por el que se rechazó, con conteos
   p6_regiones_caracteristicas.png  folículos numerados, estroma y anillos de interfaz (de dónde salen las características)
   p7_deteccion_vs_manual.png       contra la máscara manual: encontrados, falsos positivos y perdidos (IoU ≥ 0,5)
-y además reports/figuras/proceso/resumen_pipeline.png: una fila por ecografía, una columna por etapa.
+y además exploracion/reports/proceso/resumen_pipeline.png: una fila por ecografía, una columna por etapa.
 
 Necesita data/clean/ (procesamiento/limpieza.py) y, para p7 y la elección automática, un CSV de máscaras.
 
 Uso (desde la raíz del repo):
-    python exploracion/figuras_proceso.py --mascaras mascaras_dv_completa.csv   # Dataverse, imagen completa
-    python exploracion/figuras_proceso.py                                        # Kaggle (mascaras.csv)
-    python exploracion/figuras_proceso.py --mascaras mascaras_dv_completa.csv --img dv_pco_3 dv_normal_23
+    python exploracion/figuras_mejoras.py --mascaras mascaras_dv_completa.csv   # Dataverse, imagen completa
+    python exploracion/figuras_mejoras.py                                        # Kaggle (mascaras.csv)
+    python exploracion/figuras_mejoras.py --mascaras mascaras_dv_completa.csv --img dv_pco_3 dv_normal_23
 """
 from collections import Counter
 from pathlib import Path
