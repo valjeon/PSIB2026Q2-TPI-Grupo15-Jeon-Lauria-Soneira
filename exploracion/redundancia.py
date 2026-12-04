@@ -1,13 +1,15 @@
 """Elimina características redundantes según la correlación de Spearman entre ellas.
 
-Usa las 30 características de clasificar.py (una fila por ecografía, solo Dataverse) y NO mira
-la clase (SOP/sana), así que no agrega sesgo de selección.
+Usa las características de clasificar.py (una fila por ecografía, las 50 de Dataverse); con
+--wavelet suma las 20 wavelet. NO mira la clase (SOP/sana), así que no agrega sesgo de
+selección aunque incluya las ecografías que después se usan como prueba.
   1. correlación de Spearman entre cada par de características;
   2. agrupa con enlace completo: dentro de un grupo, TODOS los pares tienen |r| >= umbral;
   3. deja una característica por grupo: la de PREFERIDAS si hay alguna (criterio conceptual) o,
      si no, la más correlacionada en promedio con el resto del grupo (la que mejor lo representa).
+seleccion_k.py lee la lista de conservadas de redundancia_grupos.csv.
 
-Salidas (en reports/):
+Salidas (en --salida, por defecto reports/):
   redundancia_spearman.csv     matriz de correlación
   redundancia_grupos.csv       grupo de cada característica y si se conserva
   redundancia_spearman.png     matriz ordenada por grupos
@@ -15,6 +17,7 @@ Salidas (en reports/):
 Uso, desde la raíz del repo:
   python exploracion/redundancia.py
   python exploracion/redundancia.py --umbral 0.8
+  python exploracion/redundancia.py --wavelet --salida reports/wavelet
 """
 import argparse
 import os
@@ -62,11 +65,12 @@ def main():
     ap.add_argument("--grupos", default="reports/caracteristicas_grupos.csv")
     ap.add_argument("--salida", default="reports")
     ap.add_argument("--umbral", type=float, default=0.9)
+    ap.add_argument("--wavelet", action="store_true", help="incluye las 20 características wavelet")
     a = ap.parse_args()
 
     tabla = pd.read_csv(a.grupos)
     dv = tabla[tabla.fuente == "dv"]
-    feats = [c for c in caracteristicas(tabla) if not c.startswith("wav_")]
+    feats = [c for c in caracteristicas(tabla) if a.wavelet or not c.startswith("wav_")]
     C = dv[[f + "_med" for f in feats]].corr(method="spearman")
     C.index = C.columns = feats
 

@@ -1,27 +1,35 @@
 """Selección de la cantidad de características (k) por modelo y comparación de modelos.
 
-Usa las características no redundantes de redundancia.py (reports/redundancia_grupos.csv) o,
-si no existe, las 30 de clasificar.py. Solo Dataverse para elegir y entrenar.
-  1. Puntaje F de cada característica (SelectKBest con las 50 ecografías): ranking descriptivo.
-  2. Para cada modelo, GridSearchCV sobre las 50 ecografías elige k (validación cruzada de 5
-     particiones). Solo se usa para decidir k.
-  3. Validación interna: leave-one-out con ese k fijo. En cada vuelta las k características se
-     vuelven a elegir con las 49 de entrenamiento. Es la AUC con la que se comparan los modelos.
-     Sesgo leve: el k se eligió mirando las 50 ecografías.
-  4. Validación externa: modelo entrenado con las 50 (k fijo) y probado en Kaggle.
+Trabaja solo con Dataverse (50 ecografías, una fila por ecografía). Separa al azar 3 SOP y
+3 sanas como conjunto de prueba (fijo con --semilla), que no interviene en ninguna decisión;
+las 44 restantes se usan para elegir y entrenar. Las características son las no redundantes
+de redundancia.py (--redundancia) o, si no existe ese archivo, las 30 de clasificar.py.
+  1. Puntaje F de cada característica con las 44 de entrenamiento: ranking descriptivo.
+  2. Para cada modelo, GridSearchCV (validación cruzada de 5 particiones sobre las 44) elige k,
+     con SelectKBest dentro del pipeline. Solo se usa para decidir k.
+  3. Validación interna: leave-one-out sobre las 44 con ese k fijo. En cada vuelta las k
+     características se vuelven a elegir con las 43 restantes. Es la AUC con la que se comparan
+     los modelos. Sesgo leve: k se eligió mirando las 44.
+  4. Prueba: el modelo entrenado con las 44 (k fijo) predice las 6 ecografías separadas.
+     Con 6 casos el resultado es orientativo y no sirve para comparar modelos.
   5. Diferencia pareada de AUC interna entre cada par de modelos (mismo remuestreo de ecografías).
 
+Umbral: 0,5 para la logística y el random forest (ya compensan el desbalance con class_weight)
+y la proporción de SOP del entrenamiento para el MLP.
 Las AUC del grid search (paso 2) no se reportan: son el máximo entre varios k.
 
-Salidas (en reports/):
+Salidas (en --salida, por defecto reports/):
+  seleccion_prueba.csv         ecografías separadas como prueba
   seleccion_f.csv              puntaje F y p de cada característica
-  seleccion_k_grid.csv         AUC interna de cada k por modelo (solo para elegir)
-  seleccion_k_resultados.csv   AUC interna y externa por modelo, con IC 95 %
+  seleccion_k_grid.csv         AUC de cada k por modelo en el grid search (solo para elegir)
+  seleccion_k_resultados.csv   AUC, sensibilidad y especificidad (interna y prueba), con IC 95 %
   seleccion_k_diferencias.csv  diferencia pareada de AUC interna entre modelos
 
 Uso, desde la raíz del repo:
   python exploracion/seleccion_k.py
   python exploracion/seleccion_k.py --rapido    # menos árboles y remuestreos, para probar
+  python exploracion/seleccion_k.py --redundancia reports/wavelet/redundancia_grupos.csv \
+      --salida reports/wavelet_holdout          # con las características wavelet
 """
 import argparse
 import itertools
@@ -74,28 +82,23 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--grupos", default="reports/caracteristicas_grupos.csv")
-    ap.add_argument("--imagenes", default="reports/caracteristicas_imagenes.csv")
     ap.add_argument("--redundancia", default="reports/redundancia_grupos.csv")
     ap.add_argument("--salida", default="reports")
     ap.add_argument("--semilla", type=int, default=0)
     ap.add_argument("--rapido", action="store_true")
-    ap.add_argument("--holdout", action="store_true",
-                    help="separa 3 SOP + 3 sanas de Dataverse como prueba y no usa Kaggle")
     a = ap.parse_args()
     n_arboles, n_boot = (100, 200) if a.rapido else (300, 2000)
     rng = np.random.default_rng(a.semilla)
 
-    grupos, imagenes = pd.read_csv(a.grupos), pd.read_csv(a.imagenes)
+    grupos = pd.read_csv(a.grupos)
     dv = grupos[grupos.fuente == "dv"].reset_index(drop=True)
-    kg = imagenes[imagenes.fuente == "kaggle"].reset_index(drop=True)
-    if a.holdout:
-        # 3 SOP y 3 sanas al azar (fijas con la semilla) quedan afuera de todo el entrenamiento
-        r = np.random.default_rng(a.semilla)
-        prueba = np.r_[r.choice(np.where(dv.label == 1)[0], 3, replace=False),
-                       r.choice(np.where(dv.label == 0)[0], 3, replace=False)]
-        test = dv.iloc[prueba].reset_index(drop=True)
-        dv = dv.drop(index=prueba).reset_index(drop=True)
-        print("Ecografías de prueba:", test.grupo.tolist())
+    # 3 SOP y 3 sanas al azar (fijas con la semilla) quedan afuera de todo el entrenamiento
+    r = np.random.default_rng(a.semilla)
+    prueba = np.r_[r.choice(np.where(dv.label == 1)[0], 3, replace=False),
+                   r.choice(np.where(dv.label == 0)[0], 3, replace=False)]
+    test = dv.iloc[prueba].reset_index(drop=True)
+    dv = dv.drop(index=prueba).reset_index(drop=True)
+    print("Ecografías de prueba:", test.grupo.tolist())
     if os.path.exists(a.redundancia):
         red = pd.read_csv(a.redundancia)
         feats = red[red.conservada].caracteristica.tolist()
@@ -106,8 +109,9 @@ def main():
     ks = [k for k in KS if k < len(feats)] + [len(feats)]
     print(f"{len(y)} ecografías ({y.sum()} SOP), {len(feats)} características, k en {ks}")
     os.makedirs(a.salida, exist_ok=True)
+    test[["grupo", "clase", "label"]].to_csv(os.path.join(a.salida, "seleccion_prueba.csv"), index=False)
 
-    # 1. puntaje F con las 50 (descriptivo: no se usa para evaluar)
+    # 1. puntaje F con las 44 de entrenamiento (descriptivo: no se usa para evaluar)
     F, p = f_classif(SimpleImputer(strategy="median").fit_transform(X), y)
     tabla_f = (pd.DataFrame({"caracteristica": feats, "F": F.round(2), "p": p.round(4)})
                .sort_values("F", ascending=False))
@@ -119,7 +123,7 @@ def main():
         regla = REGLA[nombre]
         print(f"\n{nombre}...", flush=True)
 
-        # 2. k elegido con las 50 (grid search con 5 particiones)
+        # 2. k elegido con las 44 (grid search con 5 particiones)
         gs = buscador(nombre, ks, n_arboles, a.semilla).fit(X, y)
         k_final, f_final = gs.best_params_["selector__k"], elegidas(gs, feats)
         grid += [dict(modelo=nombre, k=k, auc_cv=round(s, 3))
@@ -127,30 +131,21 @@ def main():
         print(f"  k = {k_final}: {f_final}")
 
         # 3. validación interna: leave-one-out con k fijo. clone copia el pipeline con ese k
-        # sin entrenar, así que el selector vuelve a elegir las características con las 49
+        # sin entrenar, así que el selector vuelve a elegir las características con las 43
         p_int = np.zeros(len(y))
         for i in range(len(y)):
             tr = np.arange(len(y)) != i
             m = clone(gs.best_estimator_).fit(X[tr], y[tr])
             p_int[i] = m.predict_proba(X[i:i + 1])[0, 1]
         u_int = umbrales(regla, y)
-        u_int = umbrales(regla, y)
         P[nombre] = (p_int, u_int)     # se guardan para la diferencia pareada entre modelos
 
-        # 4. validación externa: gs.best_estimator_ ya está entrenado con todo el entrenamiento
-        if a.holdout:
-            val_ext = "prueba_Dataverse"
-            eco = pd.DataFrame({"y": test.label.values, "p": gs.predict_proba(
-                test[[f + "_med" for f in feats]].values)[:, 1]})
-        else:
-            val_ext = "externa_Kaggle"
-            eco = (kg[["grupo", "label"]].assign(p=gs.predict_proba(kg[feats].values)[:, 1])
-                   .groupby("grupo").agg(y=("label", "first"), p=("p", "median")))
-        u_ext = 0.5 if regla == "0.5" else y.mean()   # umbral para las ecografías de prueba
+        # 4. prueba: gs.best_estimator_ ya está entrenado con las 44 y ese k
+        y_t = test.label.values
+        p_t = gs.predict_proba(test[[f + "_med" for f in feats]].values)[:, 1]
+        u_t = np.full(len(y_t), 0.5 if regla == "0.5" else y.mean())
 
-        for val, yy, pp, uu in (("interna", y, p_int, u_int),
-                                (val_ext, eco.y.values, eco.p.values,
-                                 np.full(len(eco), u_ext))):
+        for val, yy, pp, uu in (("interna", y, p_int, u_int), ("prueba", y_t, p_t, u_t)):
             fila = dict(modelo=nombre, umbral=regla, k_final=k_final, validacion=val, n=len(yy))
             fila.update({m: round(v, 3) for m, v in metricas(yy, pp, uu).items()})
             fila.update(intervalos(yy, pp, uu, n_boot, rng))
