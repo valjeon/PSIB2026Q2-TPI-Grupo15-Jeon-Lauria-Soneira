@@ -1,0 +1,16 @@
+modelo,k,auc_cv
+regresion_logistica_bal,3,0.838
+regresion_logistica_bal,5,0.75
+regresion_logistica_bal,10,0.695
+regresion_logistica_bal,15,0.695
+regresion_logistica_bal,23,0.74
+random_forest_bal,3,0.793
+random_forest_bal,5,0.721
+random_forest_bal,10,0.679
+random_forest_bal,15,0.664
+random_forest_bal,23,0.621
+mlp,3,0.881
+mlp,5,0.752
+mlp,10,0.7
+mlp,15,0.757
+mlp,23,0.75

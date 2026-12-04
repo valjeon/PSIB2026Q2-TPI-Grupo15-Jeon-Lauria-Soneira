@@ -1,0 +1,4 @@
+modelo_a,modelo_b,auc,auc_ic,auc_incluye_0,acc,acc_ic,acc_incluye_0,sens,sens_ic,sens_incluye_0,espec,espec_ic,espec_incluye_0
+regresion_logistica_bal,random_forest_bal,0.091,"[0.03, 0.16]",False,0.0,"[-0.08, 0.08]",True,0.231,"[0.00, 0.46]",True,-0.081,"[-0.19, 0.00]",True
+regresion_logistica_bal,mlp,0.062,"[0.01, 0.13]",False,0.04,"[0.00, 0.10]",True,0.077,"[0.00, 0.23]",True,0.027,"[0.00, 0.08]",True
+random_forest_bal,mlp,-0.029,"[-0.10, 0.03]",True,0.04,"[-0.04, 0.12]",True,-0.154,"[-0.38, 0.00]",True,0.108,"[0.03, 0.22]",False
