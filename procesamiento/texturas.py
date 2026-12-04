@@ -1,10 +1,11 @@
-"""Calcula, a partir de la segmentación (segmentacion.py), 36 características para cada imagen
+"""Calcula, a partir de la segmentación (segmentacion.py), 36 características por imagen
 agrupadas en: cantidad y tamaños de folículos, forma, distribución espacial, relación folículo-estroma,
 textura del estroma (GLCM) e interfaz (borde del folículo).
+Con --wavelet se agregan 20 más: energía relativa y entropía de cada subbanda de la DWT.
 
 Flujo:
   1. elegir_muestra: hasta --n-por-grupo imágenes de cada grupo de splits2.csv
-  2. segment_detalle (segmentacion.py) -> caracteristicas(): una fila por imagen
+  2. segment_detalle (segmentacion.py) -> caracteristicas() (+ caracteristicas_wavelet()): una fila por imagen
   3. resumir_grupos: mediana e IQR de cada característica dentro de cada grupo
   4. comparar: PCOS vs sanas con las medianas de grupo (AUC + permutación), por fuente de dónde se extrajo la imagen
   5. CSV, figuras y caracteristicas_resumen.txt en reports/
@@ -13,6 +14,7 @@ Flujo:
 Uso 
     python procesamiento/texturas.py --n-por-grupo 40 --imagenes 3
     python procesamiento/texturas.py --n-por-grupo 0        # todas las imágenes
+    python procesamiento/texturas.py --wavelet                # + 20 características
     python procesamiento/texturas.py --metodo chanvese --filtro frost7 --contraste ninguno #otra segmentación,
                                                                                             se puede usar para evaluar
                                                                                             sensibilidad.
@@ -55,13 +57,11 @@ def _entropia_shannon(c, bins=32):
 
 def caracteristicas_wavelet(base, roi):
     """Energía relativa y entropía por subbanda de la DWT (db4, 3 niveles) del campo útil.
-
-    Se recorta la caja del ROI y lo de afuera del abanico se rellena con la media interior,
-    para que el borde del abanico no genere coeficientes grandes artificiales.
     Subbandas: aproximación A3 y detalles H, V, D de los niveles 1 (más fino, donde vive el
-    speckle) a 3 (más grueso). Energía relativa = energía de la subbanda / energía total.
-    Devuelve 20 valores: wav_<banda>_energia y wav_<banda>_entropia.
-    """
+    speckle) a 3 (más grueso).
+    Devuelve 20 valores: wav_<banda>_energia (energía de la subbanda / energía total) y wav_<banda>_entropia."""
+    # recorte del abanico, lo de afuera se rellena con la media de adentro para que el borde
+    # del abanico no genere coeficientes grandes artificiales
     ys, xs = np.where(roi)
     y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
     g = base[y0:y1, x0:x1].astype(np.float32)
@@ -69,6 +69,7 @@ def caracteristicas_wavelet(base, roi):
     g = np.where(r, g, g[r].mean())
     g = g - g.mean()
     coef = pywt.wavedec2(g, WAVELET, level=NIVELES_WAV)   # [cA3, (cH3,cV3,cD3), ..., (cH1,cV1,cD1)]
+    # los detalles van del nivel más grueso (3) al más fino (1)
     bandas = {"A3": coef[0]}
     for i, (h, v, d) in enumerate(coef[1:]):
         nivel = NIVELES_WAV - i

@@ -1,31 +1,13 @@
-"""Segmentadores extra para la exploración. Solo cambia el PASO DE CANDIDATOS (qué píxeles son
-"posible folículo"); el resto del pipeline de segmentacion.py (morfología, re-umbral, watershed
-para separar, filtros por área, circularidad, solidez y contraste con el anillo) es el mismo.
-Así la comparación con multiotsu es justa: lo único que varía es cómo se buscan los candidatos.
-
-Métodos (se piden con --metodos):
-  tophat      top-hat negro (morfología) + Otsu sobre su respuesta: resalta lo oscuro y chico
-  sauvola     umbral local de Sauvola (media y desvío en ventana de 51 px)
-  niblack     umbral local de Niblack
-  blob_log    blobs oscuros por Laplaciano de Gaussiana (espacio-escala); cada blob = un disco
-  blob_dog    ídem con diferencia de gaussianas (aproxima al LoG, más rápida)
-  blob_doh    ídem con determinante del Hessiano
-  blob_*_u    los blobs dan DÓNDE hay un folículo (disco agrandado x1,5) y multi-Otsu da la FORMA
-              (candidatos = disco agrandado AND píxeles oscuros). Es el uso de blobs como detector
-              y del umbral como delineador.
-  li, triangle, isodata   umbrales globales alternativos a Otsu (entropía cruzada mínima, geométrico
-              por histograma y punto fijo iterativo)
-  kmeans      k-means (k=3) sobre las intensidades del abanico; folículo = grupo más oscuro
-  gmm         mezcla de 3 gaussianas ajustada con EM; folículo = componente más oscura
-              (es la versión probabilística de multi-Otsu)
-  mser        regiones extremas máximamente estables (OpenCV): manchas cuyo contorno es estable
-              al variar el umbral. Se queda con las oscuras
-  randwalk    random walker con semillas oscuras (15 % más oscuro) y claras (40 % más claro)
-  slic        superpíxeles SLIC; folículo = superpíxeles de media más oscura que el umbral de Otsu
-  cuenca      watershed por gradiente con semillas en los mínimos oscuros (h-minima)
-
-SAM no está acá: necesita pesos que no se pueden bajar en este entorno (ver el README).
+"""Segmentadores extra para la exploración. Solo cambia qué píxeles son posible folículo.
+Métodos (--metodos):
+    umbrales globales:  li, triangle, isodata
+    umbrales locales:   sauvola, niblack (ventana de 51 px)
+    agrupamiento:       kmeans, gmm (k = 3; folículo = el grupo más oscuro)
+    morfología:         blob_log, blob_dog, blob_doh (cada blob es un disco)
+    blob_*_u:           los blobs dicen dónde hay un folículo y multi-Otsu da la forma
+    otros:              mser, randwalk, slic, cuenca
 """
+
 import cv2
 import numpy as np
 from skimage import feature, filters, measure, morphology, segmentation
@@ -34,13 +16,14 @@ NUEVOS = ("tophat", "sauvola", "niblack", "blob_log", "blob_dog", "blob_doh", "c
           "blob_log_u", "blob_dog_u", "blob_doh_u",
           "li", "triangle", "isodata", "kmeans", "gmm", "mser", "randwalk", "slic")
 
-# Parámetros fijos y visibles. Los umbrales de los blobs se eligieron con un barrido chico
-# (4-5 valores por detector) mirando SOLO el conjunto de AJUSTE (con las variantes *_u); no se tocan después.
+# Parámetros fijos. Los umbrales de los blobs se eligieron con un barrido chico hecho solo
+# sobre el conjunto de ajuste
 BLOB = dict(min_sigma=3, max_sigma=10, num_sigma=8, thr_log=0.08, thr_dog=0.05, thr_doh=0.001,
             overlap=0.5)
-TOPHAT_TAM = 31      # px de 256: cubre folículos de hasta ~25 px de diámetro
-LOCAL_VENTANA = 51
-H_MINIMA = 10        # profundidad mínima (niveles de gris) para aceptar una semilla
+TOPHAT_TAM = 31      # tamaño del elemento estructurante
+                     # debe superar al folículo más grande que se quiere seleccionar
+LOCAL_VENTANA = 51   # ventana de sauvola y niblack
+H_MINIMA = 10        # profundidad mínima de un mínimo para usarlo como semilla
 
 
 def _discos(shape, blobs, roi, factor=np.sqrt(2)):
