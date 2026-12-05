@@ -30,19 +30,31 @@ data/raw/                    imágenes de Kaggle (en el repo)
 data/dv_raw/                 imágenes de Dataverse descargadas (no se suben)
 data/all/                    las dos bases unificadas y divididas en clases (se genera con limpieza.py unir)
 data/clean/                  imágenes sin ilegibles, vacías ni duplicados (se genera con limpieza.py limpiar)
-procesamiento/               los 4 módulos del pipeline
-exploracion/                 filtros y segmentadores adicionales, anotación sobre imagen completa y clasificación
-reports/                     tablas, resúmenes y figuras generados
-
-Archivos generados o anotados:
-rois.csv                     bloques homogéneos de 16×16 px marcados a mano (para el ENL)
-mascaras.csv, mascaras/      folículos dibujados a mano en un recuadro de 128 px (Kaggle)
-mascaras_dv.csv, mascaras_dv/                folículos dibujados a mano en un recuadro de 128 px (Dataverse)
-mascaras_dv_completa_pN.csv, ..._pN/         folículos dibujados sobre la imagen completa por cada anotadora (N = 1, 2, 3)
-mascaras_dv_completa.csv                     unión de las tres anotadoras (46 imágenes de Dataverse)
-splits.csv, splits2.csv      grupos de imágenes de una misma ecografía y particiones
-excluidas.csv                imágenes excluidas y el motivo
+procesamiento/               los 5 módulos del pipeline
+exploracion/                 alternativas evaluadas, anotación sobre imagen completa, clasificación y selección de características
+exploracion/anexo/           scripts de soporte del experimento de augmentation
+reports/                     tablas, resúmenes y figuras generados (reports/historico/: corridas anteriores de la segmentación)
 ```
+
+### Archivos de la raíz
+Se dejan en la raíz porque los scripts los buscan ahí.
+
+**Anotaciones manuales**
+
+| Archivo / carpeta | Contenido |
+|---|---|
+| `rois.csv` | Bloques homogéneos de 16×16 px marcados a mano (para el ENL) |
+| `mascaras.csv`, `mascaras/` | Folículos dibujados en un recuadro de 128 px (Kaggle) |
+| `mascaras_dv.csv`, `mascaras_dv/` | Folículos dibujados en un recuadro de 128 px (Dataverse) |
+| `mascaras_dv_completa_pN.csv`, `mascaras_dv_completa_pN/` | Folículos dibujados sobre la imagen completa por cada anotadora (N = 1, 2, 3) |
+| `mascaras_dv_completa.csv` | Unión de las tres anotadoras (46 imágenes de Dataverse); es la referencia de la evaluación de la segmentación |
+
+**Particiones y exclusiones**
+
+| Archivo | Contenido |
+|---|---|
+| `splits.csv`, `splits2.csv` | Grupos de imágenes de una misma ecografía y particiones |
+| `excluidas.csv` (en `reports/`) | Imágenes excluidas y el motivo |
 
 ## Código
 
@@ -54,7 +66,8 @@ Cada archivo tiene comandos (`python procesamiento/<archivo>.py <comando> -h`):
 | `limpieza.py` | Unifica los datasets, elimina imágenes ilegibles, vacías y duplicadas, audita sesgos de adquisición (tamaño, brillo, marcas) y agrupa las imágenes de una misma ecografía | `unir`, `limpiar`, `auditar`, `splits`, `duplicados` |
 | `preprocesamiento.py` | Quita marcas, recorta el área útil, lleva a 256 × 256 px y compara filtros de speckle con el ENL y el índice β | `comparar`, `anotar-rois`, `elegir-filtro`, `procesar` |
 | `segmentacion.py` | Delimita el abanico ecográfico, umbrala los folículos y evalúa las combinaciones de método, filtro y contraste contra las máscaras manuales (Dice, detección por folículo, error del conteo) | `comparar`, `ver-casos`, `anotar-mascaras` |
-| `texturas.py` | Calcula las características de folículos y estroma y las compara entre clases por fuente (AUC y test de permutaciones) | (sin comandos) |
+| `texturas.py` | Calcula las características de folículos y estroma y las compara entre clases por fuente (AUC y test de permutaciones). Con `--wavelet` suma 20 características de la transformada wavelet | (sin comandos) |
+| `figuras.py` | Figuras del informe a partir de los resultados de `reports/` | (sin comandos) |
 
 ### `exploracion/`
 | Archivo | Utilidad |
@@ -63,7 +76,11 @@ Cada archivo tiene comandos (`python procesamiento/<archivo>.py <comando> -h`):
 | `segmentadores_extra.py` | Segmentadores adicionales (top-hat, Sauvola, Niblack, blobs LoG/DoG/DoH, isodata, Li, triangle, k-means, GMM, MSER, random walker, SLIC, watershed por gradiente) |
 | `ensamble.py` | Corre la comparación de `segmentacion.py` con los filtros y segmentadores extra, y la votación entre segmentadores (`voto3`, `voto5`) |
 | `anotar_completa.py` | Anotación de folículos sobre la imagen completa, repartida entre las 3 anotadoras, y unión de las anotaciones |
-| `clasificar.py` | Clasificación por ecografía: random forest balanceado, MLP y regresión logística de referencia, con validación interna (leave-one-out en Dataverse) y externa (Kaggle) |
+| `recall_segmentacion.py` | Diagnóstico de los folículos manuales que la segmentación no detecta (filtrados, poco oscuros o de forma) y barrido de los umbrales de los filtros de candidatos |
+| `clasificar.py` | Clasificación por ecografía: random forest balanceado, MLP y regresión logística de referencia, con validación interna (leave-one-out en Dataverse) y externa (Kaggle). Con `--extendido` suma las variantes con wavelet y el control de adquisición |
+| `redundancia.py` | Agrupa las características muy correlacionadas (Spearman) y deja una por grupo, sin mirar la clase |
+| `seleccion_k.py` | Elige cuántas características usar por modelo (k) y compara los modelos con validación interna y un conjunto de prueba de 6 ecografías |
+| `aumentar_k.py` | Efecto del data augmentation sobre el pipeline de `seleccion_k.py` (dentro de cada partición y antes de separar) |
 | `figuras_mejoras.py` | Figuras del pipeline paso a paso sobre ecografías concretas: preprocesamiento, multi-Otsu, pasos de la segmentación, criterios de rechazo, regiones de las características y detección contra la máscara manual |
 
 
@@ -91,10 +108,20 @@ python procesamiento/segmentacion.py comparar --mascaras mascaras_dv_completa.cs
     --metodos multiotsu --filtros wiener3 --contrastes ninguno
 
 # 4. Características y comparación entre clases
-python procesamiento/texturas.py
+python procesamiento/texturas.py --wavelet               # --wavelet suma las 20 características wavelet
 
 # 5. Clasificación (Dataverse para entrenar, Kaggle para validar)
 python exploracion/clasificar.py
+python exploracion/clasificar.py --extendido             # + variantes con wavelet y control de adquisición
+
+# 6. Reducción de características y selección de k (solo Dataverse)
+python exploracion/redundancia.py
+python exploracion/seleccion_k.py
+python exploracion/redundancia.py --wavelet --salida reports/wavelet
+python exploracion/seleccion_k.py --redundancia reports/wavelet/redundancia_grupos.csv --salida reports/wavelet_holdout
+
+# 7. Data augmentation (usa las variantes de exploracion/reports/caracteristicas_aumentadas.csv)
+python exploracion/aumentar_k.py
 ```
 
 `splits.csv` y `splits2.csv` ya están en el repo y no conviene regenerarlos: `splits` y `duplicados` vuelven a numerar los grupos, y las anotaciones y las características dependen de esa numeración.
@@ -128,7 +155,21 @@ Los resultados se escriben en `reports/`. Los principales:
 |---|---|
 | `resumen_limpieza.txt`, `resumen_auditoria.txt` | Limpieza, sesgos de adquisición y grupos de ecografías |
 | `enl_resumen_manual.txt` | Ranking de filtros por ENL y β |
-| `resumen_dice_*.txt`, `seg_finalistas_*.csv` | Evaluación de la segmentación y combinaciones finalistas |
+| `resumen_dice_dv_completa46*.txt`, `seg_dice_dv_completa46*.csv`, `seg_finalistas_dv_completa46*.csv` | Evaluación de la segmentación sobre las 46 imágenes completas de Dataverse (`_v2`: umbrales de los filtros de candidatos relajados). Las corridas anteriores están en `historico/` |
 | `caracteristicas_comparacion.csv`, `caracteristicas_resumen.txt` | AUC, p de permutación y sentido de cada característica por fuente |
 | `clasificacion_resultados.csv` | Métricas de cada modelo (AUC, sensibilidad, especificidad, exactitud) con IC 95 %, en validación interna y externa |
 | `clasificacion_predicciones.csv` | Probabilidad de SOP que da cada modelo a cada ecografía |
+| `redundancia_*.csv` | Grupos de características correlacionadas y cuáles se conservan (con wavelet: `wavelet/`) |
+| `seleccion_f.csv`, `seleccion_k_*.csv` | Puntaje F de cada característica, k elegido por modelo, AUC, sensibilidad y especificidad con IC 95 % y diferencias pareadas entre modelos (con 6 ecografías de prueba: `holdout/`; con wavelet: `wavelet_holdout/`) |
+| `augmentation_k_*.csv` | Efecto del data augmentation por ecografía y por fila |
+
+Los scripts de `exploracion/anexo/` escriben en `exploracion/reports/`.
+
+### Alternativas evaluadas
+| Qué se probó | Script | Resultados |
+|---|---|---|
+| Filtros de speckle y segmentadores alternativos | `filtros_extra.py`, `segmentadores_extra.py`, `ensamble.py` | `exploracion/reports/dv_filtros_x_segmentadores_*.txt` |
+| Ajuste de los umbrales de los filtros de candidatos | `recall_segmentacion.py` | `reports/*_completa46*` |
+| Características wavelet | `texturas.py --wavelet`, `clasificar.py --extendido` | `reports/caracteristicas_*`, `reports/clasificacion_*` |
+| Reducción de características por redundancia y selección de k | `redundancia.py`, `seleccion_k.py` | `reports/seleccion_*`, `reports/holdout/`, `reports/wavelet_holdout/` |
+| Data augmentation | `aumentar_k.py` | `reports/augmentation_k_*.csv` |
