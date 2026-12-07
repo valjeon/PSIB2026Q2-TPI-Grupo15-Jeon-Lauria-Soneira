@@ -32,7 +32,6 @@ data/all/                    las dos bases unificadas y divididas en clases (se 
 data/clean/                  imágenes sin ilegibles, vacías ni duplicados (se genera con limpieza.py limpiar)
 procesamiento/               los 5 módulos del pipeline
 exploracion/                 alternativas evaluadas, anotación sobre imagen completa, clasificación y selección de características
-exploracion/anexo/           scripts de soporte del experimento de augmentation
 reports/                     tablas, resúmenes y figuras generados (reports/historico/: corridas anteriores de la segmentación)
 ```
 
@@ -121,6 +120,7 @@ python exploracion/redundancia.py --wavelet --salida reports/wavelet
 python exploracion/seleccion_k.py --redundancia reports/wavelet/redundancia_grupos.csv --salida reports/wavelet_holdout
 
 # 7. Data augmentation (usa las variantes de exploracion/reports/caracteristicas_aumentadas.csv)
+python exploracion/aumentar_k.py --generar   # opcional: regenera las variantes (necesita data/clean/)
 python exploracion/aumentar_k.py
 ```
 

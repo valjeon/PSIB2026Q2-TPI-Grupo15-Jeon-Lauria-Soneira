@@ -1,0 +1,25 @@
+version,arboles,semilla,auc
+30 características,100,0,0.7609
+30 características,100,1,0.7838
+30 características,100,2,0.7775
+30 características,300,0,0.7775
+30 características,300,1,0.7755
+30 características,300,2,0.7713
+30 características,500,0,0.7713
+30 características,500,1,0.7713
+30 características,500,2,0.7672
+30 características,1000,0,0.7796
+30 características,1000,1,0.7734
+30 características,1000,2,0.7713
+"23 no redundantes, k = 3",100,0,0.8129
+"23 no redundantes, k = 3",100,1,0.8191
+"23 no redundantes, k = 3",100,2,0.8254
+"23 no redundantes, k = 3",300,0,0.8087
+"23 no redundantes, k = 3",300,1,0.815
+"23 no redundantes, k = 3",300,2,0.8212
+"23 no redundantes, k = 3",500,0,0.8067
+"23 no redundantes, k = 3",500,1,0.8274
+"23 no redundantes, k = 3",500,2,0.815
+"23 no redundantes, k = 3",1000,0,0.815
+"23 no redundantes, k = 3",1000,1,0.817
+"23 no redundantes, k = 3",1000,2,0.8046
