@@ -32,7 +32,7 @@ data/all/                    las dos bases unificadas y divididas en clases (se 
 data/clean/                  imágenes sin ilegibles, vacías ni duplicados (se genera con limpieza.py limpiar)
 procesamiento/               los 5 módulos del pipeline
 exploracion/                 alternativas evaluadas, anotación sobre imagen completa, clasificación y selección de características
-reports/                     tablas, resúmenes y figuras generados (reports/historico/: corridas anteriores de la segmentación)
+reports/                     tablas, resúmenes y figuras generados
 ```
 
 ### Archivos de la raíz
@@ -79,7 +79,10 @@ Cada archivo tiene comandos (`python procesamiento/<archivo>.py <comando> -h`):
 | `clasificar.py` | Clasificación por ecografía: random forest balanceado, MLP y regresión logística de referencia, con validación interna (leave-one-out en Dataverse) y externa (Kaggle). Con `--extendido` suma las variantes con wavelet y el control de adquisición |
 | `redundancia.py` | Agrupa las características muy correlacionadas (Spearman) y deja una por grupo, sin mirar la clase |
 | `seleccion_k.py` | Elige cuántas características usar por modelo (k) y compara los modelos con validación interna y un conjunto de prueba de 6 ecografías |
-| `aumentar_k.py` | Efecto del data augmentation sobre el pipeline de `seleccion_k.py` (dentro de cada partición y antes de separar) |
+| `aumentar_k.py` | Efecto del data augmentation sobre el pipeline de `seleccion_k.py` (dentro de cada partición y antes de separar). Con `--generar` regenera las variantes (necesita `data/clean/`) |
+| `sensibilidad_arboles.py` | AUC interno del random forest con 100, 300, 500 y 1000 árboles y varias semillas, con 30 características y con la versión reducida (justifica los 300 árboles) |
+| `sensibilidad_neuronas.py` | AUC interno del MLP con 2, 4, 8, 16 y 32 neuronas en la capa oculta y varias semillas; por defecto con las 44 ecografías de `seleccion_k.py` (`--sin-prueba` usa las 50) |
+| `figura_filtros_segmentacion.py` | Figura que compara la segmentación de una misma ecografía con distintos filtros (necesita `data/clean/`) |
 | `figuras_mejoras.py` | Figuras del pipeline paso a paso sobre ecografías concretas: preprocesamiento, multi-Otsu, pasos de la segmentación, criterios de rechazo, regiones de las características y detección contra la máscara manual |
 
 
@@ -120,8 +123,11 @@ python exploracion/redundancia.py --wavelet --salida reports/wavelet
 python exploracion/seleccion_k.py --redundancia reports/wavelet/redundancia_grupos.csv --salida reports/wavelet_holdout
 
 # 7. Data augmentation (usa las variantes de exploracion/reports/caracteristicas_aumentadas.csv)
-python exploracion/aumentar_k.py --generar   # opcional: regenera las variantes (necesita data/clean/)
 python exploracion/aumentar_k.py
+
+# 8. Sensibilidad a los hiperparámetros fijados de antemano (solo Dataverse)
+python exploracion/sensibilidad_arboles.py --semillas 0 1 2     # el informe usa 3 semillas
+python exploracion/sensibilidad_neuronas.py                     # 5 semillas, 44 ecografías
 ```
 
 `splits.csv` y `splits2.csv` ya están en el repo y no conviene regenerarlos: `splits` y `duplicados` vuelven a numerar los grupos, y las anotaciones y las características dependen de esa numeración.
@@ -146,6 +152,8 @@ python exploracion/anotar_completa.py --persona N --modo mismas
 python exploracion/anotar_completa.py --persona N --modo nuevas
 python exploracion/anotar_completa.py --unir             # junta las tres en mascaras_dv_completa.csv
 ```
+Cada imagen la anotó una sola persona. La columna `conjunto` (`ajuste` o `reporte`) se asignó alternando por clase dentro de cada tanda de anotación, lo que dejó 27 imágenes de ajuste y 19 de reporte (con solo 4 con SOP en reporte). Las 6 imágenes de Dataverse sin anotar son del hold-out de `splits.csv` y son todas sanas.
+
 Controles de la herramienta: clic = vértice, clic derecho = cierra el folículo, `u` deshace, ENTER guarda, `z` = sin folículos, `s` saltea, `q` sale (lo guardado se conserva y se puede retomar).
 
 ## Resultados
@@ -155,15 +163,16 @@ Los resultados se escriben en `reports/`. Los principales:
 |---|---|
 | `resumen_limpieza.txt`, `resumen_auditoria.txt` | Limpieza, sesgos de adquisición y grupos de ecografías |
 | `enl_resumen_manual.txt` | Ranking de filtros por ENL y β |
-| `resumen_dice_dv_completa46*.txt`, `seg_dice_dv_completa46*.csv`, `seg_finalistas_dv_completa46*.csv` | Evaluación de la segmentación sobre las 46 imágenes completas de Dataverse (`_v2`: umbrales de los filtros de candidatos relajados). Las corridas anteriores están en `historico/` |
+| `resumen_dice_dv_completa46*.txt`, `seg_dice_dv_completa46*.csv`, `seg_finalistas_dv_completa46*.csv` | Evaluación de la segmentación sobre las 46 imágenes completas de Dataverse (sin sufijo: umbrales originales de los filtros de candidatos; `_v2`: umbrales relajados, los del pipeline final) |
 | `caracteristicas_comparacion.csv`, `caracteristicas_resumen.txt` | AUC, p de permutación y sentido de cada característica por fuente |
 | `clasificacion_resultados.csv` | Métricas de cada modelo (AUC, sensibilidad, especificidad, exactitud) con IC 95 %, en validación interna y externa |
 | `clasificacion_predicciones.csv` | Probabilidad de SOP que da cada modelo a cada ecografía |
 | `redundancia_*.csv` | Grupos de características correlacionadas y cuáles se conservan (con wavelet: `wavelet/`) |
 | `seleccion_f.csv`, `seleccion_k_*.csv` | Puntaje F de cada característica, k elegido por modelo, AUC, sensibilidad y especificidad con IC 95 % y diferencias pareadas entre modelos (con 6 ecografías de prueba: `holdout/`; con wavelet: `wavelet_holdout/`) |
 | `augmentation_k_*.csv` | Efecto del data augmentation por ecografía y por fila |
+| `sensibilidad_arboles.csv`, `sensibilidad_neuronas.csv` | AUC interno por cantidad de árboles o de neuronas y semilla (`sensibilidad_neuronas_50.csv`: con las 50 ecografías) |
 
-Los scripts de `exploracion/anexo/` escriben en `exploracion/reports/`.
+`ensamble.py`, `aumentar_k.py --generar` y `figura_filtros_segmentacion.py` escriben en `exploracion/reports/`.
 
 ### Alternativas evaluadas
 | Qué se probó | Script | Resultados |
@@ -172,4 +181,5 @@ Los scripts de `exploracion/anexo/` escriben en `exploracion/reports/`.
 | Ajuste de los umbrales de los filtros de candidatos | `recall_segmentacion.py` | `reports/*_completa46*` |
 | Características wavelet | `texturas.py --wavelet`, `clasificar.py --extendido` | `reports/caracteristicas_*`, `reports/clasificacion_*` |
 | Reducción de características por redundancia y selección de k | `redundancia.py`, `seleccion_k.py` | `reports/seleccion_*`, `reports/holdout/`, `reports/wavelet_holdout/` |
+| Sensibilidad del random forest (árboles) y del MLP (neuronas) | `sensibilidad_arboles.py`, `sensibilidad_neuronas.py` | `reports/sensibilidad_*.csv` |
 | Data augmentation | `aumentar_k.py` | `reports/augmentation_k_*.csv` |
