@@ -14,10 +14,8 @@ def _u8(x):
     return np.clip(x, 0, 255).astype(np.uint8)
 
 
+# Lee y Kuan: filtros adaptativos que suavizan el speckle en zonas homogéneas y preservan los bordes
 def _lee_kuan(im, w, kuan):
-    """ Filtros adapatativos de Lee y Kuan.
-    Queda la media local en zonas homgéneas (suaviza el speckle).
-    Queda el pixel original cerca de bordes."""
     f = im.astype(np.float32)
     m = cv2.blur(f, (w, w)); m2 = cv2.blur(f * f, (w, w))   # media local
     v = np.maximum(m2 - m * m, 0)   # varianza local
@@ -65,8 +63,8 @@ def srad(im, n=20, dt=0.15):
     return _u8(u - 1)
 
 
+# Umbral BayesShrink de coeficientes wavelet en el dominio log (speckle multiplicativo)
 def wavelet(im, wav="db4", niv=2):
-    """Umbral BayesShrink de coeficientes wavelet en el dominio log (speckle multiplicativo)."""
     if pywt is None:
         raise ImportError("wavelet necesita: pip install PyWavelets")
     x = np.log1p(im.astype(np.float32))
@@ -90,8 +88,8 @@ def clahe(im):
     return cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8)).apply(im)
 
 
+# Agrega los filtros y CLAHE a los diccionarios de procesamiento.py
 def registrar(filtros, contrastes=None):
-    """Agrega los filtros y CLAHE a los diccionarios de procesamiento.py."""
     filtros.update(lee5=lee, kuan5=kuan, bilateral=bilateral, nlm=nlm, tv=tv,
                    perona=perona, srad=srad, guiado=guiado, asf=asf)
     if pywt is not None:

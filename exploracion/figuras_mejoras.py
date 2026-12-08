@@ -107,13 +107,11 @@ def segmentar_con_pasos(entrada, filtro="wiener3", contraste="ninguno", metodo="
                         area_min=80, area_max_frac=0.08, circ_min=0.40, solidez_min=0.75,
                         elong_min=0.35, contraste_min=25, contacto_max=0.25, anillo=4,
                         sigma_umbral=2.0, min_dist=7):
-    """Repite paso a paso lo que hace seg.segment_detalle, con sus mismos valores por defecto.
-    Devuelve (d, pasos):
-        d:      el resultado final, con las mismas claves que segment_detalle (base, pre, roi,
-                labels, mask, rechazos, n_foliculos).
-        pasos:  cada resultado intermedio y el motivo de rechazo de cada candidato.
-    Al final se compara con segment_detalle, para asegurar que las figuras muestran lo mismo
-    que hace el pipeline."""
+    # repite paso a paso lo que hace seg.segment_detalle, con sus mismos valores por defecto.
+    # devuelve (d,pasos):
+    # d: el resultado final, con las mismas claves que segment_detalle (base, pre, roi, labels, mask, rechazos, n_foliculos)
+    # pasos: cada resultado intermedio y el motivo de rechazo de cada candidato
+    # al final se compara con segment_detalle, para asegurar que las figuras muestran lo mismo que hace el pipeline
 
     pasos = {}
     # 1. imagen base, abanico y filtro (igual que en segment_detalle)
@@ -143,7 +141,7 @@ def segmentar_con_pasos(entrada, filtro="wiener3", contraste="ninguno", metodo="
     pasos["morfologia"] = lab.copy()
 
     # 4. re-umbral: las regiones grandes, alargadas o con entrantes se vuelven a umbralizar 
-    #    con un Otsu solo para esa región
+    # con un Otsu solo para esa región
     lab = seg._reumbralar(lab, pre, area_max_frac * roi.sum(), elong_min, area_min, k)
     pasos["reumbral"] = lab.copy()
 
@@ -214,12 +212,12 @@ def segmentar_con_pasos(entrada, filtro="wiener3", contraste="ninguno", metodo="
     return d, pasos
 
 
+# figura p1: original --> marcas detectadas --> inpainting --> recorte --> 256x256 --> abanico ecográfico
+# repite los pasos de preprocesamiento para poder mostrarlos
 def p1_preprocesamiento(ruta, d, args, out):
-    """Figura p1: original --> marcas detectadas --> inpainting --> recorte --> 256x256 --> abanico ecográfico.
-    Repite los pasos de preprocesamiento para poder mostrarlos."""
     rgb = leer(ruta)
-    marcas = mascara_marcas(rgb) > 0    # detecta anotaciones de color y blancas en la ecografía
-    sin_marcas = quitar_marcas(rgb)[0]  # gris + inpainting sobre esas marcas
+    marcas = mascara_marcas(rgb) > 0 # detecta anotaciones de color y blancas en la ecografía
+    sin_marcas = quitar_marcas(rgb)[0] # gris + inpainting sobre esas marcas
     recorte = recortar_util(sin_marcas) # rectángulo con el abanico
     g = d["base"]
     relleno = mascara_relleno(g)
@@ -238,9 +236,9 @@ def p1_preprocesamiento(ruta, d, args, out):
     guardar(fig, out / "p1_preprocesamiento.png", args)
 
 
+# figura p2: la imagen sin filtrar, con el filtro elegido y con otros filtros para comparar (--filtros-comp)
+# devuelve la imagen entera y un recorte ampliado
 def p2_filtro(d, args, out, lado=64):
-    """Figura p2: la imagen sin filtrar, con el filtro elegido y con otros filtros para comparar (--filtros-comp).
-    Devuelve la imagen entera y un recorte ampliado."""
     g, roi = d["base"], d["roi"]
     otros = [f for f in args.filtros_comp if f != args.seg_filtro]  # toma otro filtro sin repetir el elegido
     imgs = [("Sin filtrar", g), (f"{args.seg_filtro} (elegido)", d["pre"])] + [(f, filtrar(g, f)) for f in otros]
@@ -264,11 +262,11 @@ def p2_filtro(d, args, out, lado=64):
     guardar(fig, out / "p2_filtro_speckle.png", args)
 
 
+# figura p3: cómo decide multi-otsu.
+# Izquierda: histograma del abanico (de la imagen filtrada y suavizada) con los umbrales y las 3 clases
+# Centro: cada píxel pintado según su clase
+# Derecha: la clase más oscura (candidatos a folículos)
 def p3_multiotsu(d, pasos, args, out):
-    """Figura p3: cómo decide multi-otsu.
-    Izquierda: histograma del abanico (de la imagen filtrada y suavizada) con los umbrales y las 3 clases.
-    Centro: cada píxel pintado según su clase.
-    Derecha: la clase más oscura (candidatos a folículos)."""
     suave, roi, t = pasos["suave"], d["roi"], pasos.get("umbrales", [])
     fig, (a0, a1, a2) = plt.subplots(1, 3, figsize=(17, 4.8), gridspec_kw={"width_ratios": [1.5, 1, 1]})
     # hitograma con las 3 clases
@@ -306,8 +304,8 @@ def p3_multiotsu(d, pasos, args, out):
     guardar(fig, out / "p3_multiotsu.png", args)
 
 
+# figura p4: los 8 pasos de la segmentación, desde la imagen filtrada hasta los folículos aceptados
 def p4_segmentacion(d, pasos, args, out):
-    """Figura p4: los 8 pasos de la segmentación, desde la imagen filtrada hasta los folículos aceptados."""
     g = d["base"]
     ws = pasos.get("watershed", pasos["sin_borde"])
     fig, axs = plt.subplots(2, 4, figsize=(17, 9.2))
@@ -354,11 +352,9 @@ def p4_segmentacion(d, pasos, args, out):
     guardar(fig, out / "p4_segmentacion_pasos.png", args)
 
 
+# figura p5: cada candidato coloreado según si se aceptó o por qué se rechazó, con la cantidad rechazada por motivo y las reglas de aceptación
+# Cada candidato muestra un solo motivo, correspondiente al primer criterio que no cumple, en el orden área, circularidad, solidez, elongación, contacto y contraste
 def p5_criterios(d, pasos, args, out):
-    """Figura p5: cada candidato coloreado según si se aceptó o por qué se rechazó, 
-    con la cantidad rechazada por motivo y las reglas de aceptación.
-    Cada candidato muestra un solo motivo, correspondiente al primer criterio que no cumple, 
-    en el orden área, circularidad, solidez, elongación, contacto y contraste."""
     ws = pasos.get("watershed", pasos["sin_borde"])
     mot = pasos["motivos"]
     cuenta = Counter(mot.values())  # cuenta de candidatos rechazados por motivo
@@ -388,10 +384,9 @@ def p5_criterios(d, pasos, args, out):
     guardar(fig, out / "p5_criterios_candidatos.png", args)
 
 
+# figura p6: las regiones de las que salen las características de texturas.py
+# características: folículos numerados, estroma (GLCM, brillo y entropía) y anillo alrededor de cada folículo (contraste, CNR y gradiente de la interfaz)
 def p6_regiones(d, args, out, margen_estroma=3, ancho_anillo=4):
-    """Figura p6: las regiones de las que salen las características de texturas.py.
-    Características: folículos numerados, estroma (GLCM, brillo y entropía) y anillo 
-    alrededor de cada folículo (contraste, CNR y gradiente de la interfaz)."""
     g, roi, mask, lab = d["base"], d["roi"], d["mask"], d["labels"]
     # estroma: abanico menos los folículos agrandados
     k3 = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * margen_estroma + 1,) * 2)
@@ -423,10 +418,9 @@ def p6_regiones(d, args, out, margen_estroma=3, ancho_anillo=4):
     guardar(fig, out / "p6_regiones_caracteristicas.png", args)
 
 
+# empareja folículos automáticos y manuales según IoU
+# devuelve las etiquetas automáticas (ip) y manuales (ig), y cuáles de ellas tienen pareja (ok_p, ok_g)
 def _emparejar(pred_lab, gt_lab, iou_min):
-    """Empareja cada folículo automático con el manual que corresponde al mismo folículo (si es que se marcó).
-    Se evalúa si IoU ≥ iou_min.
-    Devuelve las etiquetas automáticas (ip) y manuales (ig), y cuáles de ellas tienen pareja (ok_p, ok_g)."""
     ip, ig = np.unique(pred_lab[pred_lab > 0]), np.unique(gt_lab[gt_lab > 0])
     ok_p, ok_g = set(), set()
     for a in ip:
@@ -440,11 +434,11 @@ def _emparejar(pred_lab, gt_lab, iou_min):
     return ip, ig, ok_p, ok_g
 
 
+# figura p7: comparación con la máscara manual. Cuáles folículos coinciden entre manuales y automáticos (verde oscuro),
+# cuáles son falsos positivos (rojo) y cuáles se perdieron (borde celeste punteado),
+# con Dice y los conteos.
 def p7_deteccion(r, d, args, out):
-    """Figura p7: comparación con la máscara manual. Cuáles folículos coinciden entre manuales
-    y automáticos (verde oscuro), cuáles son falsos positivos (rojo) y cuáles se perdieron (borde celeste punteado),
-    con Dice y los conteos."""
-    gt = leer_mascara(r)    # etiquetas de la máscara manual
+    gt = leer_mascara(r) # etiquetas de la máscara manual
     if gt.shape != d["labels"].shape:
         return print(f"    p7: la máscara manual mide {gt.shape} y la imagen {d['labels'].shape}; se saltea")
     # región evaluada (ROI o toda la imágen)
@@ -491,9 +485,8 @@ def p7_deteccion(r, d, args, out):
     guardar(fig, out / "p7_deteccion_vs_manual.png", args)
 
 
+# resumen de todo el pipeline, una fila por ecografía y una columna por etapa (original, filtrada, umbral, candidatos, folículos aceptados y estroma)
 def resumen_pipeline(casos, args, out):
-    """Una fila por ecografía y una columna por etapa (original, filtrada, umbral, candidatos,
-    folículos aceptados y estroma)."""
     cols = ["Original", f"Preprocesada\n({args.seg_filtro})", "Umbral multi-Otsu", "Candidatos\n(tras watershed)",
             "Folículos aceptados\ny rechazados", "Folículos y estroma"]
     fig, axs = plt.subplots(len(casos), len(cols), figsize=(3.1 * len(cols), 3.25 * len(casos) + 0.5), squeeze=False)
@@ -528,12 +521,10 @@ def resumen_pipeline(casos, args, out):
     guardar(fig, out / "resumen_pipeline.png", args)
 
 
+# elige automáticamente las imágenes para mostrar, selecciona, entre las que tienen folículos
+# marcados manualmente, la que tiene más folículos marcados (PCOS) y la más típica (sana)
+# si hay empates se ordena por nombre
 def _ejemplos(n_por_clase, args, conjunto="reporte"):
-    """Elige automáticamente las imágenes para mostrar, selecciona, entre las que tienen folículos
-    marcados manualmente,
-        PCOS: la que tiene más folículos marcados.
-        sana: la más típica, con la cantidad de folículos más cercana a la mediana de las sanas.
-    Si hay empates se ordena por nombre."""
     filas = leer_csv(ROOT / args.mascaras)
     if filas is None:
         return None
@@ -552,12 +543,11 @@ def _ejemplos(n_por_clase, args, conjunto="reporte"):
     return out
 
 
+# determina qué imágenes procesar según los argumentos de línea de comandos
+# devuelve una lista de tuplas (fila del CSV de máscaras o None, ruta de la imagen)
+# con --img: cada valor que se le pasa es parte del nombre del archivo. Se busca primero en el CSV de máscaras, y sino está ahí se busca en data/clean/.
+# sin --img: se elige automáticamente una PCOS y una sana según _ejempl
 def _casos_proceso(args):
-    """Determina qué imágenes procesar.
-    Devuelve una lista de (fila del CSV de máscaras o None, ruta).
-    Con --img: cada valor que se le pasa es parte del nombre del archivo. Se busca primero en el CSV de
-               máscaras, y sino está ahí se busca en data/clean/.
-    Sin --img: una PCOS y una sana elegida automáticamente por _ejemplos."""
     filas = leer_csv(ROOT / args.mascaras) or []
     casos = []
     if args.img:
@@ -579,10 +569,10 @@ def _casos_proceso(args):
     return casos
 
 
+# genera todas las figuras de cada imagen en out/<imagen>/ y resumen_pipeline.png
+# si una figura falla, se avisa y se sigue con las demás
+# figura p7 solo se hace si la imagen tiene máscara manual
 def figuras_proceso(args, out):
-    """Genera todas las figuras de cada imagen en out/<imagen>/ y resumen_pipeline.png.
-    Si una figura falla, se avisa y se sigue con las demás.
-    p7 solo se hace si la imagen tiene máscara manual."""
     casos = _casos_proceso(args)
     if not casos:
         return print(f"  no hay imágenes: generá data/clean/ (limpieza.py), revisá --mascaras ({args.mascaras}) o pasá --img")

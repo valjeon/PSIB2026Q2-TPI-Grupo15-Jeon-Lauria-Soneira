@@ -165,8 +165,9 @@ def diferencia_pareada(y, p_a, u_a, p_b, u_b, n_boot, rng):
     return out
 
 
+# función que devuelve la lista de características a usar según el nombre del conjunto
+# Nombres de las características de cada conjunto (ver CONFIGS_EXT).
 def conjunto(nombre, todas, wav):
-    """Nombres de las características de cada conjunto (ver CONFIGS_EXT)."""
     base = {"30": todas, "3": TRES, "area": ["area_roi_px"]}
     sumar_wav = nombre.endswith("+wav")
     return base[nombre.replace("+wav", "")] + (wav if sumar_wav else [])

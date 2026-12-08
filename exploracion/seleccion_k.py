@@ -37,7 +37,6 @@ import os
 import sys
 import warnings
 from pathlib import Path
-
 import numpy as np
 import pandas as pd
 from sklearn.base import clone
@@ -57,22 +56,22 @@ REGLA = {"regresion_logistica_bal": "0.5", "random_forest_bal": "0.5", "mlp": "p
 KS = [3, 5, 10, 15]          # se agrega también "todas"
 
 
+# GridSearchCV que elige k para un modelo; la selección va dentro del pipeline (sin fuga)
 def buscador(nombre, ks, n_arboles, semilla):
-    """GridSearchCV que elige k para un modelo; la selección va dentro del pipeline (sin fuga)."""
     pipe = crear_modelo(nombre, n_arboles, semilla)
     pipe.steps.insert(1, ("selector", SelectKBest(f_classif)))     # después del imputer
     return GridSearchCV(pipe, {"selector__k": ks}, scoring="roc_auc", n_jobs=-1,
                         cv=StratifiedKFold(5, shuffle=True, random_state=semilla))
 
 
+# Nombres de las características que eligió el mejor modelo de un GridSearchCV
 def elegidas(gs, feats):
-    """Nombres de las características que eligió el mejor modelo de un GridSearchCV."""
     sel = gs.best_estimator_.named_steps["selector"]
     return [f for f, ok in zip(feats, sel.get_support()) if ok]
 
 
+# Umbral de cada vuelta del leave-one-out (prevalencia: sin contar la ecografía de prueba)
 def umbrales(regla, y):
-    """Umbral de cada vuelta del leave-one-out (prevalencia: sin contar la ecografía de prueba)."""
     if regla == "0.5":
         return np.full(len(y), 0.5)
     return (y.sum() - y) / (len(y) - 1)

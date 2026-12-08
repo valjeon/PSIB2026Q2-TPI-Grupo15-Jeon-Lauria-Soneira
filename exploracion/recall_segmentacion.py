@@ -20,7 +20,6 @@ import csv
 import itertools
 import sys
 from pathlib import Path
-
 import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -36,9 +35,8 @@ V2 = {k: v for k, v in dict(seg.UMBRALES_ORIGINALES, area_max_frac=0.08, circ_mi
                             solidez_min=0.75, contraste_min=25).items()}
 
 
+# lee el CSV de máscaras y devuelve una lista de (fila del CSV, folículos manuales recortados en la zona, zona)
 def cargar(conjunto):
-    """Lee las máscaras manuales de un conjunto.
-    Devuelve una lista de (fila del CSV, folículos manuales recortados en la zona, zona)."""
     with open(MASCARAS, encoding="utf-8") as f:
         filas = [r for r in csv.DictReader(f) if conjunto == "todos" or r["conjunto"] == conjunto]
     out = []
@@ -56,17 +54,15 @@ def cargar(conjunto):
     return out
 
 
+# segmenta cada imagen y la compara con su máscara manual
+# parte de la configuración base (multi-Otsu + Wiener 3x3 con los umbrales de "contraste 25") y reemplaza los umbrales que se pasen como argumentos de la función.
+# devuelve:
+# dice: Dice promedio por imagen
+# P, R: precisión y recall por folículo, sumando todas las imágenes
+# F1: combinación de P y R
+# dn: error absoluto medio de los conteos por imagen
+# sesgo: automático-manual, se saca el promedio
 def evaluar(datos, **kw):
-    """Segmenta cada imagen y la compara con su máscara manual.
-    Parte de la configuración base (multi-Otsu + Wiener 3x3 con los umbrales de "contraste 25")
-    y reemplaza los umbrales que se pasen como argumentos de la función.
-    Devuelve:
-        dice:   Dice promedio por imagen
-        P, R:   precisión y recall por folículo, sumando todas las imágenes
-        F1:     combinación de P y R
-        dn:     error absoluto medio de los conteos por imagen
-        sesgo:  automático-manual, se saca el promedio
-    """
     dices, tp_gt, tp_pr, n_gt, n_pr, dn, sesgo = [], 0, 0, 0, 0, [], []
     for r, gt, zona in datos:
         # los valores de kw (argumentos) reemplazan a los de BASE
@@ -87,15 +83,14 @@ def evaluar(datos, **kw):
                 dn=np.mean(dn), sesgo=np.mean(sesgo))
 
 
+# clasifica cada folículo manual según qué pasó en la segmentación con los umbrales determinados,
+# y cuenta cuántos hay de cada tipo y su área mediana
+# se revisa en el siguiente orden y se asigna el primer caso que se cumple:
+# detectado: algún folículo automático lo cubre con IoU ≥ 0,5
+# forma: se superpone con algún automático, pero con IoU < 0,5
+# rechazado: al menos el 30 % de su área cae en zonas oscuras que los criterios descartaron
+# no_oscuro: no quedó como candidato (el umbral no lo marcó o se perdió en algún otro paso)
 def diagnostico_con(params, titulo):
-    """Clasifica cada folículo manual según qué pasó en la segmentación con los umbrales determinados,
-    y cuenta cuántos hay de cada tipo y su área mediana.
-    Se revisa en el siguiente orden y se asigna el primer caso que se cumple:
-        detectado:  algún folículo automático lo cubre con IoU ≥ 0,5
-        forma:      se superpone con algún automático, pero con IoU < 0,5
-        rechazado:  al menos el 30 % de su área cae en zonas oscuras que los criterios descartaron
-        no_oscuro:  no quedó como candidato (el umbral no lo marcó o se perdió en algún otro paso)
-    """
     print(f"\n== {titulo}")
     datos = cargar("todos")
     cuenta = dict(detectado=0, no_oscuro=0, rechazado=0, forma=0)
@@ -128,15 +123,14 @@ def diagnostico_con(params, titulo):
         print(f"  {k:10s} {v:4d}  {100 * v / tot:5.1f}%{extra}")
 
 
+# corre el diagnóstico con los umbrales originales y con v2 (umbrales relajados)
 def diagnostico():
-    """Corre el diagnóstico con los umbrales y con v2."""
     diagnostico_con(seg.UMBRALES_ORIGINALES, "umbrales ORIGINALES (contraste 30, solidez 0,85, circ. 0,5, área 5%)")
     diagnostico_con(V2, "pipeline v2 final (contraste 25, solidez 0,75, circ. 0,4, área 8%)")
 
 
+# prueba 27 combinaciones de solidez x contacto x circularidad, elige la mejor en 'ajuste' y confirma en 'reporte'
 def barrido():
-    """Prueba 27 combinaciones de solidez x contacto x circularidad, partiendo de la configuración "contraste 25".
-    Elige la mejor en el conjunto de ajuste (mayor F1 + Dice) y la compara con la de partida en el conjunto de reporte."""
     aj, rp = cargar("ajuste"), cargar("reporte")
     # grilla de umbrales [solidez máxima, contacto máximo, circularidad mínima]
     grilla = list(itertools.product([0.85, 0.75, 0.65], [0.25, 0.40, 0.60], [0.50, 0.40, 0.30]))
@@ -162,8 +156,8 @@ def barrido():
               f"|dn| {m['dn']:.2f} sesgo {m['sesgo']:+.2f}")
 
 
+# tabla antes/después sobre todas las imágenes anotadas, con los 3 juegos de umbrales
 def resumen():
-    """Tabla antes/después sobre todas las imágenes anotadas, con los 3 juegos de umbrales."""
     t = cargar("todos")
     print(f"{'pipeline':44s} Dice   Prec.  Recall F1     |dn|   sesgo")
     for nombre, kw in (("original (cont.30, sol. 0,85, circ. 0,5, área 5%)", seg.UMBRALES_ORIGINALES),

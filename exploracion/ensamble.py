@@ -18,6 +18,7 @@ import numpy as np
 from skimage import filters
 from sklearn.cluster import KMeans
 
+
 AQUI = Path(__file__).resolve().parent
 sys.path.insert(0, str(AQUI.parent / "procesamiento"))
 import preprocesamiento as pre
@@ -35,9 +36,9 @@ VOTANTES = {
 }
 
 
+# función que genera la máscara de candidatos a folículo de un solo segmentador, dentro del abanico ecográfico
+# se agregan los segmentadores con el suavizado gaussiano previo
 def _simple(pre, roi, metodo, sigma):
-    """Máscara de candidatos a folículo de un solo segmentador, dentro del abanico ecográfico.
-    Se agregan los segmentadores con el suavizado gaussiano previo."""
     if metodo in ("multiotsu", "otsu", "li"):
         return _orig(pre, roi, metodo, sigma)
     if sigma > 0:

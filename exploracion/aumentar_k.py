@@ -33,7 +33,6 @@ import sys
 import warnings
 from multiprocessing import Pool
 from pathlib import Path
-
 import cv2
 import numpy as np
 import pandas as pd
@@ -57,7 +56,7 @@ K_VARIANTES = 4  # variantes aumentadas por imagen
 SEED = 0 # semilla de las transformaciones aleatorias, para que se puedan regenerar igual
 
 
-# ------------------------------------------------------------------ generar variantes
+# se generan variantes
 def variante(img, rng):
     """variante de la imagen que cambia en giro, rotación, zoom, brillo y contraste"""
     h, w = img.shape[:2]  # giro horizontal con probabilidad 0,5
@@ -115,14 +114,17 @@ def pipeline(nombre, k, n_arboles, semilla):
     return pipe
 
 
+# umbral
+# 0,5 para random forest y regresion logística
+# proporción de SOP en el entrenamiento para MLP
 def umbral(regla, y_entrenamiento):
-    """0,5 para la logística y el random forest; proporción de SOP del entrenamiento para el MLP."""
     return 0.5 if regla == "0.5" else float(np.mean(y_entrenamiento))
 
 
+# leave one out por ecografía
+# si hay variantes, el entrenamiento suma las de las otras ecografías
+# la que se deja afuera nunca se aumenta
 def loeo(X, y, grupo, nombre, k, regla, n_arboles, semilla, X_aug=None, y_aug=None, g_aug=None):
-    """Leave-one-ecografía-out. Si hay variantes, el entrenamiento suma las de las otras
-    ecografías; la ecografía que se deja afuera nunca se aumenta."""
     p, u = np.zeros(len(y)), np.zeros(len(y))  # probabilidad y umbral de cada ecografía
     for i in range(len(y)):
         tr = grupo != grupo[i] # entrena con todas las demás ecografías
@@ -136,8 +138,8 @@ def loeo(X, y, grupo, nombre, k, regla, n_arboles, semilla, X_aug=None, y_aug=No
     return p, u
 
 
+# funcion que genera 5 particiones estratificadas POR FILA (ignora a qué ecografía pertenece)
 def cv_por_fila(X, y, nombre, k, regla, n_arboles, semilla):
-    """5 particiones estratificadas POR FILA (ignora a qué ecografía pertenece)."""
     p, u = np.zeros(len(y)), np.zeros(len(y))
     for tr, te in StratifiedKFold(5, shuffle=True, random_state=semilla).split(X, y):
         m = pipeline(nombre, k, n_arboles, semilla).fit(X[tr], y[tr])

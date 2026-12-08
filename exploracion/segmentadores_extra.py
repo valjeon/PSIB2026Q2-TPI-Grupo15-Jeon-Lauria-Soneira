@@ -154,9 +154,8 @@ def candidatos(pre, roi, metodo):
     raise ValueError(f"método desconocido: {metodo}")
 
 
+# Reemplaza seg._umbral_oscuro por una versión que entiende los métodos nuevos y delega el resto en la original (misma suavización previa con sigma)
 def registrar(seg):
-    """Reemplaza seg._umbral_oscuro por una versión que entiende los métodos nuevos y delega
-    el resto en la original (misma suavización previa con sigma)."""
     original = seg._umbral_oscuro
 
     def _umbral_oscuro(pre, roi, metodo, sigma=2.0):

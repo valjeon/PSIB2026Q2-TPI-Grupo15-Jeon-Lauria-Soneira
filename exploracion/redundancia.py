@@ -23,7 +23,6 @@ import argparse
 import os
 import sys
 from pathlib import Path
-
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -40,16 +39,16 @@ PREFERIDAS = ["n_foliculos", "frac_area_foliculos", "ratio_brillo_fol_estroma",
               "ratio_ejes_medio", "diam_eq_rel_medio", "contraste_interfaz_medio"]
 
 
+# numero de grupo de cada característica; en cada grupo todos los pares tienen |r| >= umbral
 def agrupar(C, umbral):
-    """Número de grupo de cada característica; en cada grupo todos los pares tienen |r| >= umbral."""
     D = 1 - C.abs().fillna(0).values      # distancia: 0 = correlación perfecta
     np.fill_diagonal(D, 0)
     Z = linkage(squareform(D, checks=False), method="complete")
     return pd.Series(fcluster(Z, t=1 - umbral, criterion="distance"), index=C.index)
 
 
+# caracteristica que se conserva de un grupo: la preferida si hay alguna, o la más correlacionada en promedio con el resto
 def representante(miembros, C):
-    """Característica que se conserva de un grupo."""
     pref = [m for m in PREFERIDAS if m in miembros]
     if pref:
         return pref[0]
